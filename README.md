@@ -1,4 +1,9 @@
-# PuddingRoot
+# eGUNS root es un port de PuddingRoot con soporte para el Poco F8 ULTRA y Xiaomi 17.
+
+****
+
+
+# PuddingRoot 
 
 One-tap **temporary root** for the **Xiaomi 17 (`pudding`)** on **HyperOS 4**
 (Android 17), supporting the **Global** and **China (CN)** builds.
