@@ -255,7 +255,7 @@ public class BootimgCheckerActivity extends Activity {
     }
 
     private byte[] decompressXz(byte[] data) throws IOException {
-        throw new IOException("XZ decompression not implemented (not needed for pudding)");
+        throw new IOException("XZ decompression not implemented (not needed for supported targets)");
     }
 
     private void toast(String s) {

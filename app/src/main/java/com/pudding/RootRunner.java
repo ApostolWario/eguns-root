@@ -74,7 +74,7 @@ public class RootRunner implements Runnable {
 
     /** China (CN) builds use the CN offsets; global/EU/IN fall back to global. */
     private static boolean isCnBuild() {
-        String[] sources = {Build.ID, Build.DISPLAY, Build.FINGERPRINT};
+        String[] sources = {Build.ID, Build.DISPLAY, Build.FINGERPRINT, Build.VERSION.INCREMENTAL};
         for (String s : sources) {
             if (s != null && s.contains("CNXM")) {
                 return true;

@@ -1,4 +1,4 @@
-# eGUNS root es un port de PuddingRoot con soporte para el Poco F8 ULTRA y Xiaomi 17.
+# eGUNS root es un port de PuddingRoot con soporte para POCO F8 Ultra, Redmi K90 Pro / K90 Pro Max y la serie Xiaomi 17 (Global).
 
 
 
@@ -27,16 +27,16 @@ removes it, and you re-run the app.
 
 ## Supported devices
 
-| build | firmware | kernel | status |
-|---|---|---|---|
-| Global | HyperOS `4.0.1.0.XPCMIXM.D01` | `6.12.69-android16-6-g0a1dc0413ec7-ab16271006-4k` | verified on hardware |
-| Global | HyperOS `4.0.3.0.XPCMIXM` | `6.12.69-android16-6-g0a1dc0413ec7-ab16271006-4k` | verified on hardware |
-| China (CN) | HyperOS `4.0.0.9.XPCCNXM` | `6.12.69-android16-6-gb1493ec68d4a-abogki514973465-4k` | verified upstream (Dream-Rainy) |
+| device | codename | region | firmware | kernel | status |
+|---|---|---|---|---|---|
+| POCO F8 Ultra | `myron` | Global | HyperOS 4 (`OS4.0.2.0.XPMMIXM` / matching kernel) | `6.12.69-android16-6-g0a1dc0413ec7-ab16271006-4k` | verified on hardware |
+| Redmi K90 Pro / K90 Pro Max | `myron` | Global | HyperOS 4 (matching kernel) | `6.12.69-android16-6-g0a1dc0413ec7-ab16271006-4k` | supported (shared kernel/offsets) |
+| Xiaomi 17 Ultra | `nezha` | Global | HyperOS 4 (matching kernel) | `6.12.69-android16-6-g0a1dc0413ec7-ab16271006-4k` | supported (shared kernel/offsets) |
+| Xiaomi 17 Pro | `pandora` | Global | HyperOS 4 (matching kernel) | `6.12.69-android16-6-g0a1dc0413ec7-ab16271006-4k` | supported (shared kernel/offsets) |
+| Xiaomi 17 | `pudding` | Global | HyperOS `4.0.1.0.XPCMIXM.D01` / `4.0.3.0.XPCMIXM` | `6.12.69-android16-6-g0a1dc0413ec7-ab16271006-4k` | verified on hardware |
+| Xiaomi 17 | `pudding` | China (CN) | HyperOS `4.0.0.9.XPCCNXM` | `6.12.69-android16-6-gb1493ec68d4a-abogki514973465-4k` | verified upstream (Dream-Rainy) |
 
-The app auto-selects the matching payload from the build region (CN vs global)
-and treats **any** Xiaomi 17 on HyperOS 4 (`4.0.0.0` and above) as an
-experimental target rather than hard-blocking it. The exploit offsets are
-build-specific — running an unverified build can fail or panic the kernel.
+The app auto-selects the matching payload from the build region (Global vs CN), checks the running kernel version against the payload offsets, and treats other HyperOS 4 builds on supported codenames (`myron`, `nezha`, `pandora`, `pudding`) as experimental rather than hard-blocking them. The exploit offsets are build-specific — running an unverified kernel can fail or panic the kernel.
 
 ### Boot Image Checker
 

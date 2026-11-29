@@ -36,12 +36,27 @@ public class MainActivity extends Activity {
     /** Build id is set at boot and is NOT spoofable by KernelSU. */
     static final String EXPECT_BUILD = "4.0.1.0";
 
-    /** Kernel the active GLOBAL payload was built against (pudding-global offsets). */
+    /** Kernel the active GLOBAL payload was built against (shared Global offsets). */
     static final String EXPECT_KERNEL_GLOBAL =
             "6.12.69-android16-6-g0a1dc0413ec7-ab16271006-4k";
-    /** Kernel the active CN payload was built against (pudding offsets). */
+    /** Kernel the active CN payload was built against (pudding CN offsets). */
     static final String EXPECT_KERNEL_CN =
             "6.12.69-android16-6-g43b5ab7e247d-abogki561813157-4k";
+
+    /**
+     * Supported device codenames (Global builds share EXPECT_KERNEL_GLOBAL & offsets;
+     * pudding also supports CN):
+     * - myron   : POCO F8 Ultra (Global) / Redmi K90 Pro / K90 Pro Max (Global)
+     * - nezha   : Xiaomi 17 Ultra (Global)
+     * - pandora : Xiaomi 17 Pro (Global)
+     * - pudding : Xiaomi 17 (Global / CN)
+     */
+    private static final String[] SUPPORTED_CODENAMES = {
+            "pudding",
+            "pandora",
+            "nezha",
+            "myron",
+    };
 
     private TextView statusView;
     private TextView logView;
@@ -73,6 +88,10 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         setContentView(R.layout.activity_main);
+        TextView subtitleView = findViewById(R.id.subtitle);
+        if (subtitleView != null) {
+            subtitleView.setText("v" + BuildConfig.VERSION_NAME + " · Un port basado en Pudding Root");
+        }
         statusView = findViewById(R.id.status);
         logView = findViewById(R.id.log);
         rootBtn = findViewById(R.id.root);
@@ -131,9 +150,10 @@ public class MainActivity extends Activity {
 
         refreshStatus();
         if (deviceStatus() != 0) {
-            appendLog("Note: this build is not verified (target: pudding HyperOS 4, "
-                    + "global 4.0.1.0 / CN). Running may fail or crash the kernel — "
-                    + "proceed at your own risk.");
+            appendLog("Note: this build is not verified (supported Global models: "
+                    + "POCO F8 Ultra, Redmi K90 Pro / K90 Pro Max, Xiaomi 17 / 17 Pro / 17 Ultra "
+                    + "with kernel " + EXPECT_KERNEL_GLOBAL + ", plus Xiaomi 17 CN). "
+                    + "Running may fail or crash the kernel — proceed at your own risk.");
         }
         int km = kernelMatch();
         if (km == 1) {
@@ -251,45 +271,104 @@ public class MainActivity extends Activity {
         return live.equals(expected) ? 0 : 1;
     }
 
-    /** 0 = verified build, 1 = experimental (pudding/HyperOS 4), 2 = unsupported. */
+    /** 0 = verified build, 1 = experimental (supported device / HyperOS 4), 2 = unsupported. */
     private int deviceStatus() {
         if (isVerifiedBuild()) {
             return 0;
         }
-        if (isPuddingFamily()) {
+        if (isSupportedFamily()) {
             return 1;
         }
         return 2;
     }
 
-    private boolean isPuddingFamily() {
-        return isPuddingDevice() && isHyperOs4();
-    }
-
-    /** Global 4.0.1.0 (verified on hardware) or China CN (Dream-Rainy verified). */
-    private boolean isVerifiedBuild() {
-        if (!isPuddingDevice()) {
+    private boolean isSupportedFamily() {
+        String code = deviceCodename();
+        if (code == null || !isHyperOs4()) {
             return false;
         }
+        // Only pudding has a CN payload; the remaining supported models target Global builds.
+        return !isCnBuild() || "pudding".equals(code);
+    }
+
+    /**
+     * Verified builds:
+     * - Global builds on POCO F8 Ultra / Redmi K90 Pro / K90 Pro Max (myron),
+     *   Xiaomi 17 Ultra (nezha), Xiaomi 17 Pro (pandora), and Xiaomi 17 (pudding)
+     *   sharing EXPECT_KERNEL_GLOBAL (plus known verified build IDs).
+     * - China CN build on Xiaomi 17 (pudding, CNXM).
+     */
+    private boolean isVerifiedBuild() {
+        String code = deviceCodename();
+        if (code == null) {
+            return false;
+        }
+        if (isCnBuild()) {
+            return "pudding".equals(code);
+        }
+        // Exact Global kernel match on any supported Global device codename.
+        if (kernelMatch() == 0) {
+            return true;
+        }
+        // Known verified Global build IDs (also covers when KSU spoofs /proc/version).
         for (String s : buildSources()) {
-            // Añadimos tu versión exacta OS4.0.2.0.XPMMIXM
-            if (s != null && (s.contains(EXPECT_BUILD) || s.contains("CNXM") || s.contains("OS4.0.2.0.XPMMIXM"))) {
+            if (s == null) {
+                continue;
+            }
+            if ("pudding".equals(code) && (s.contains(EXPECT_BUILD) || s.contains("4.0.3.0"))) {
+                return true;
+            }
+            if ("myron".equals(code) && s.contains("OS4.0.2.0.XPMMIXM")) {
                 return true;
             }
         }
         return false;
     }
 
-    private boolean isPuddingDevice() {
-        // Añadimos "myron" para el POCO F8 Ultra
-        return Build.DEVICE != null &&
-                (Build.DEVICE.toLowerCase().contains("pudding") ||
-                        Build.DEVICE.toLowerCase().contains("myron"));
+    private String deviceCodename() {
+        String[] candidates = {Build.DEVICE, Build.PRODUCT};
+        for (String c : candidates) {
+            if (c == null) {
+                continue;
+            }
+            String low = c.toLowerCase(java.util.Locale.ROOT);
+            for (String code : SUPPORTED_CODENAMES) {
+                if (low.contains(code)) {
+                    return code;
+                }
+            }
+        }
+        return null;
+    }
+
+    private String targetDeviceLabel() {
+        String code = deviceCodename();
+        if ("myron".equals(code)) {
+            String brandModel = ((Build.BRAND != null ? Build.BRAND : "") + " "
+                    + (Build.MODEL != null ? Build.MODEL : "")).toLowerCase(java.util.Locale.ROOT);
+            if (brandModel.contains("redmi") || brandModel.contains("k90")) {
+                return "Redmi K90 Pro / K90 Pro Max (Global)";
+            }
+            if (brandModel.contains("poco") || brandModel.contains("f8")) {
+                return "POCO F8 Ultra (Global)";
+            }
+            return "POCO F8 Ultra / Redmi K90 Pro Max (Global)";
+        }
+        if ("nezha".equals(code)) {
+            return "Xiaomi 17 Ultra (Global)";
+        }
+        if ("pandora".equals(code)) {
+            return "Xiaomi 17 Pro (Global)";
+        }
+        if ("pudding".equals(code)) {
+            return isCnBuild() ? "Xiaomi 17 (CN)" : "Xiaomi 17 (Global)";
+        }
+        return "POCO F8 Ultra / Redmi K90 Pro / Xiaomi 17 Series (Global)";
     }
 
     private boolean isHyperOs4() {
         for (String s : buildSources()) {
-            if (s != null && s.startsWith("OS4")) {
+            if (s != null && (s.startsWith("OS4") || s.contains("OS4."))) {
                 return true;
             }
         }
@@ -302,6 +381,7 @@ public class MainActivity extends Activity {
                 Build.ID,
                 Build.FINGERPRINT,
                 Build.VERSION.INCREMENTAL,
+                readSystemProperty("ro.mi.os.version.incremental"),
         };
     }
 
@@ -400,9 +480,10 @@ public class MainActivity extends Activity {
             shizuku = "Shizuku: unavailable (" + t.getClass().getSimpleName() + ")";
         }
 
-        String target = st == 0 ? "VERIFIED BUILD (global / CN)"
+        String target = st == 0
+                ? (isCnBuild() ? "VERIFIED BUILD (CN)" : "VERIFIED BUILD (Global)")
                 : st == 1 ? "EXPERIMENTAL (unverified build)"
-                : "UNSUPPORTED (not Xiaomi 17 / HyperOS 4)";
+                : "UNSUPPORTED (unsupported device or build)";
         boolean ksuLoaded = isKsuLoaded();
         if (ksuLoaded) {
             rooted = true;
@@ -434,7 +515,7 @@ public class MainActivity extends Activity {
         statusView.setText(
                 target + "\n"
                         + "Device   " + dev + "\n"
-                        + "Target   POCO F8 Ultra (Ported)\n" // <--- Texto cambiado
+                        + "Target   " + targetDeviceLabel() + "\n"
                         + "Build    " + build + "\n"
                         + payloadLine + "\n"
                         + rootState + "\n"

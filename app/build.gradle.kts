@@ -16,7 +16,7 @@ android {
         applicationId = "com.eguns.root.pocof8ultra"
         minSdk = 31
         targetSdk = 34
-        versionCode = (System.getenv("VERSION_CODE") ?: "1").toInt()
+        versionCode = (System.getenv("VERSION_CODE") ?: "2").toInt()
         versionName = appVersion
         ndk {
             abiFilters += listOf("arm64-v8a")
