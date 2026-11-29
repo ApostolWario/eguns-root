@@ -3,9 +3,9 @@
         <shape android:shape="rectangle"><solid android:color="#39414D" /><corners android:radius="14dp" /></shape>
     </item>
     <item android:state_pressed="true">
-        <shape android:shape="rectangle"><solid android:color="#D99D43" /><corners android:radius="14dp" /></shape>
+        <shape android:shape="rectangle"><solid android:color="#05720A" /><corners android:radius="14dp" /></shape>
     </item>
     <item>
-        <shape android:shape="rectangle"><solid android:color="#F3BE62" /><corners android:radius="14dp" /></shape>
+        <shape android:shape="rectangle"><solid android:color="#07940E" /><corners android:radius="14dp" /></shape>
     </item>
 </selector>

@@ -67,10 +67,10 @@
             android:layout_width="match_parent"
             android:layout_height="44dp"
             android:layout_marginTop="14dp"
-            android:backgroundTint="#293240"
+            android:backgroundTint="#07940E"
             android:text="SELECT BOOT.IMG"
             android:textAllCaps="false"
-            android:textColor="#E8EDF4"
+            android:textColor="#FFFFFF"
             android:textSize="13sp" />
 
         <!-- Progress -->
@@ -118,10 +118,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="32dp"
                 android:layout_marginStart="8dp"
-                android:backgroundTint="#293240"
+                android:backgroundTint="#07940E"
                 android:text="COPY"
                 android:textAllCaps="false"
-                android:textColor="#E8EDF4"
+                android:textColor="#FFFFFF"
                 android:textSize="11sp" />
 
             <Button
@@ -129,10 +129,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="32dp"
                 android:layout_marginStart="4dp"
-                android:backgroundTint="#293240"
+                android:backgroundTint="#07940E"
                 android:text="CLEAR"
                 android:textAllCaps="false"
-                android:textColor="#E8EDF4"
+                android:textColor="#FFFFFF"
                 android:textSize="11sp" />
         </LinearLayout>
 
@@ -155,10 +155,10 @@
             android:layout_width="match_parent"
             android:layout_height="44dp"
             android:layout_marginTop="16dp"
-            android:backgroundTint="#293240"
+            android:backgroundTint="#07940E"
             android:text="CLOSE"
             android:textAllCaps="false"
-            android:textColor="#E8EDF4"
+            android:textColor="#FFFFFF"
             android:textSize="13sp" />
     </LinearLayout>
 </ScrollView>

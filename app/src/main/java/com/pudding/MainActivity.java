@@ -14,10 +14,12 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.text.method.ScrollingMovementMethod;
+import android.view.MotionEvent;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ArrayAdapter;
+import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -61,6 +63,8 @@ public class MainActivity extends Activity {
 
     private TextView statusView;
     private TextView logView;
+    private ScrollView logScroll;
+    private View powerButtonsRow;
     private Button rootBtn;
     private Button shizukuBtn;
     private Button copyRunLogBtn;
@@ -98,6 +102,8 @@ public class MainActivity extends Activity {
         }
         statusView = findViewById(R.id.status);
         logView = findViewById(R.id.log);
+        logScroll = findViewById(R.id.log_scroll);
+        powerButtonsRow = findViewById(R.id.power_buttons_row);
         rootBtn = findViewById(R.id.root);
         shizukuBtn = findViewById(R.id.shizuku);
         rebootBtn = findViewById(R.id.reboot);
@@ -109,8 +115,18 @@ public class MainActivity extends Activity {
         clearRunLogBtn = findViewById(R.id.clear_run_log);
         pkgEdit = findViewById(R.id.pkg);
         managerSpinner = findViewById(R.id.manager_spinner);
-        logView.setMovementMethod(new ScrollingMovementMethod());
         logView.setTextIsSelectable(false);
+        if (logScroll != null) {
+            logScroll.setOnTouchListener((v, event) -> {
+                if (event.getAction() == MotionEvent.ACTION_UP
+                        || event.getAction() == MotionEvent.ACTION_CANCEL) {
+                    v.getParent().requestDisallowInterceptTouchEvent(false);
+                } else {
+                    v.getParent().requestDisallowInterceptTouchEvent(true);
+                }
+                return false;
+            });
+        }
 
         prefs = getSharedPreferences("cfg", MODE_PRIVATE);
         Notifier.ensureChannel(this);
@@ -529,9 +545,13 @@ public class MainActivity extends Activity {
         shizukuBtn.setText(shizukuReady ? "SHIZUKU ACCESS GRANTED" : "REQUEST SHIZUKU ACCESS");
         rootBtn.setText(running ? "RUNNING… (reboot if stuck)" : "ROOT THIS BOOT");
         rootBtn.setEnabled(shizukuReady && !running);
-        rebootBtn.setEnabled(shizukuReady);
-        shutdownBtn.setEnabled(shizukuReady);
-        softBootBtn.setVisibility(rooted ? android.view.View.VISIBLE : android.view.View.GONE);
+        int rootOnlyVis = rooted ? View.VISIBLE : View.GONE;
+        if (powerButtonsRow != null) {
+            powerButtonsRow.setVisibility(rootOnlyVis);
+        }
+        rebootBtn.setEnabled(rooted && shizukuReady);
+        shutdownBtn.setEnabled(rooted && shizukuReady);
+        softBootBtn.setVisibility(rootOnlyVis);
         softBootBtn.setEnabled(rooted && !running);
         copyRunLogBtn.setEnabled(logView.length() > 0);
     }
@@ -730,6 +750,9 @@ public class MainActivity extends Activity {
     private void appendLog(String s) {
         logView.append(s + "\n");
         copyRunLogBtn.setEnabled(logView.length() > 0);
+        if (logScroll != null) {
+            logScroll.post(() -> logScroll.fullScroll(View.FOCUS_DOWN));
+        }
     }
 
     private void copyLog() {
