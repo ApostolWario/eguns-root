@@ -46,7 +46,7 @@
                     android:id="@+id/subtitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Un port basado en Pudding Root"
+                    android:text="Port basado en Pudding Root · by @apostolwario"
                     android:textColor="#9BA5B4"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -61,17 +61,39 @@
             android:textSize="11sp"
             android:textStyle="bold" />
 
-        <TextView
-            android:id="@+id/status"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:background="@drawable/bg_card"
-            android:fontFamily="sans"
-            android:lineSpacingExtra="3dp"
-            android:padding="16dp"
-            android:textColor="#E8EDF4"
-            android:textSize="13sp" />
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans"
+                android:lineSpacingExtra="3dp"
+                android:textColor="#E8EDF4"
+                android:textSize="13sp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="10dp"
+                android:background="#2A313D" />
+
+            <TextView
+                android:id="@+id/compat_info"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:lineSpacingExtra="2dp"
+                android:text="Supported models (Global / CN):\n• POCO F8 Ultra (myron)\n• Redmi K90 Pro / K90 Pro Max (myron)\n• Xiaomi 17 / 17 Pro / 17 Pro Max (pudding, pandora, popsicle)\n• Xiaomi 17 Ultra (nezha)"
+                android:textColor="#9BA5B4"
+                android:textSize="11.5sp" />
+        </LinearLayout>
 
         <TextView
             android:layout_width="wrap_content"
@@ -207,6 +229,17 @@
             android:layout_marginTop="14dp"
             android:backgroundTint="#293240"
             android:text="OPEN BOOT IMAGE CHECKER"
+            android:textAllCaps="false"
+            android:textColor="#E8EDF4"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/check_updates"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="#293240"
+            android:text="CHECK FOR UPDATES"
             android:textAllCaps="false"
             android:textColor="#E8EDF4"
             android:textSize="13sp" />

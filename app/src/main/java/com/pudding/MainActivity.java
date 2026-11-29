@@ -39,21 +39,22 @@ public class MainActivity extends Activity {
     /** Kernel the active GLOBAL payload was built against (shared Global offsets). */
     static final String EXPECT_KERNEL_GLOBAL =
             "6.12.69-android16-6-g0a1dc0413ec7-ab16271006-4k";
-    /** Kernel the active CN payload was built against (pudding CN offsets). */
+    /** Kernel the active CN payload was built against (shared CN offsets). */
     static final String EXPECT_KERNEL_CN =
             "6.12.69-android16-6-g43b5ab7e247d-abogki561813157-4k";
 
     /**
-     * Supported device codenames (Global builds share EXPECT_KERNEL_GLOBAL & offsets;
-     * pudding also supports CN):
-     * - myron   : POCO F8 Ultra (Global) / Redmi K90 Pro / K90 Pro Max (Global)
-     * - nezha   : Xiaomi 17 Ultra (Global)
-     * - pandora : Xiaomi 17 Pro (Global)
-     * - pudding : Xiaomi 17 (Global / CN)
+     * Supported device codenames (Global & CN builds share kernel & offsets):
+     * - myron    : POCO F8 Ultra / Redmi K90 Pro / K90 Pro Max (Global / CN)
+     * - pudding  : Xiaomi 17 (Global / CN)
+     * - pandora  : Xiaomi 17 Pro (Global / CN)
+     * - popsicle : Xiaomi 17 Pro Max (Global / CN)
+     * - nezha    : Xiaomi 17 Ultra (Global / CN)
      */
     private static final String[] SUPPORTED_CODENAMES = {
             "pudding",
             "pandora",
+            "popsicle",
             "nezha",
             "myron",
     };
@@ -67,6 +68,7 @@ public class MainActivity extends Activity {
     private Button shutdownBtn;
     private Button softBootBtn;
     private Button openCheckerBtn;
+    private Button checkUpdatesBtn;
     private Button clearRunLogBtn;
     private EditText pkgEdit;
     private Spinner managerSpinner;
@@ -76,6 +78,7 @@ public class MainActivity extends Activity {
     private volatile boolean rooted = false;
     private volatile boolean rootChecked = false;
     private volatile boolean rootChecking = false;
+    private volatile boolean checkingUpdates = false;
 
     private static final String CURRENT_SPOOF = "kqvdie.zeykvw.hpbcyd";
     private String[] managerLabels = new String[0];
@@ -90,7 +93,8 @@ public class MainActivity extends Activity {
         setContentView(R.layout.activity_main);
         TextView subtitleView = findViewById(R.id.subtitle);
         if (subtitleView != null) {
-            subtitleView.setText("v" + BuildConfig.VERSION_NAME + " · Un port basado en Pudding Root");
+            subtitleView.setText("v" + BuildConfig.VERSION_NAME
+                    + " · Port basado en Pudding Root · by @apostolwario");
         }
         statusView = findViewById(R.id.status);
         logView = findViewById(R.id.log);
@@ -100,6 +104,7 @@ public class MainActivity extends Activity {
         shutdownBtn = findViewById(R.id.shutdown);
         softBootBtn = findViewById(R.id.soft_boot);
         openCheckerBtn = findViewById(R.id.open_checker);
+        checkUpdatesBtn = findViewById(R.id.check_updates);
         copyRunLogBtn = findViewById(R.id.copy_run_log);
         clearRunLogBtn = findViewById(R.id.clear_run_log);
         pkgEdit = findViewById(R.id.pkg);
@@ -147,13 +152,14 @@ public class MainActivity extends Activity {
             Intent intent = new Intent(this, BootimgCheckerActivity.class);
             startActivity(intent);
         });
+        checkUpdatesBtn.setOnClickListener(v -> checkForUpdates());
 
         refreshStatus();
         if (deviceStatus() != 0) {
-            appendLog("Note: this build is not verified (supported Global models: "
-                    + "POCO F8 Ultra, Redmi K90 Pro / K90 Pro Max, Xiaomi 17 / 17 Pro / 17 Ultra "
-                    + "with kernel " + EXPECT_KERNEL_GLOBAL + ", plus Xiaomi 17 CN). "
-                    + "Running may fail or crash the kernel — proceed at your own risk.");
+            appendLog("Note: this build is not verified (supported Global / CN models: "
+                    + "POCO F8 Ultra, Redmi K90 Pro / K90 Pro Max, Xiaomi 17 / 17 Pro / "
+                    + "17 Pro Max / 17 Ultra). Running may fail or crash the kernel — "
+                    + "proceed at your own risk.");
         }
         int km = kernelMatch();
         if (km == 1) {
@@ -283,34 +289,30 @@ public class MainActivity extends Activity {
     }
 
     private boolean isSupportedFamily() {
-        String code = deviceCodename();
-        if (code == null || !isHyperOs4()) {
-            return false;
-        }
-        // Only pudding has a CN payload; the remaining supported models target Global builds.
-        return !isCnBuild() || "pudding".equals(code);
+        return deviceCodename() != null && isHyperOs4();
     }
 
     /**
-     * Verified builds:
-     * - Global builds on POCO F8 Ultra / Redmi K90 Pro / K90 Pro Max (myron),
-     *   Xiaomi 17 Ultra (nezha), Xiaomi 17 Pro (pandora), and Xiaomi 17 (pudding)
-     *   sharing EXPECT_KERNEL_GLOBAL (plus known verified build IDs).
-     * - China CN build on Xiaomi 17 (pudding, CNXM).
+     * Verified builds (Global and CN):
+     * - POCO F8 Ultra / Redmi K90 Pro / K90 Pro Max (myron),
+     *   Xiaomi 17 (pudding), Xiaomi 17 Pro (pandora), Xiaomi 17 Pro Max (popsicle),
+     *   and Xiaomi 17 Ultra (nezha) matching EXPECT_KERNEL_GLOBAL or EXPECT_KERNEL_CN,
+     *   plus known verified build IDs.
      */
     private boolean isVerifiedBuild() {
         String code = deviceCodename();
         if (code == null) {
             return false;
         }
-        if (isCnBuild()) {
-            return "pudding".equals(code);
-        }
-        // Exact Global kernel match on any supported Global device codename.
-        if (kernelMatch() == 0) {
+        // Exact Global or CN kernel match on any supported device codename.
+        int km = kernelMatch();
+        if (km == 0) {
             return true;
         }
-        // Known verified Global build IDs (also covers when KSU spoofs /proc/version).
+        // Known verified builds (also covers when KSU spoofs /proc/version).
+        if (isCnBuild() && km != 1) {
+            return true;
+        }
         for (String s : buildSources()) {
             if (s == null) {
                 continue;
@@ -343,27 +345,31 @@ public class MainActivity extends Activity {
 
     private String targetDeviceLabel() {
         String code = deviceCodename();
+        String region = isCnBuild() ? "CN" : "Global";
         if ("myron".equals(code)) {
             String brandModel = ((Build.BRAND != null ? Build.BRAND : "") + " "
                     + (Build.MODEL != null ? Build.MODEL : "")).toLowerCase(java.util.Locale.ROOT);
             if (brandModel.contains("redmi") || brandModel.contains("k90")) {
-                return "Redmi K90 Pro / K90 Pro Max (Global)";
+                return "Redmi K90 Pro / K90 Pro Max (" + region + ")";
             }
             if (brandModel.contains("poco") || brandModel.contains("f8")) {
-                return "POCO F8 Ultra (Global)";
+                return "POCO F8 Ultra (" + region + ")";
             }
-            return "POCO F8 Ultra / Redmi K90 Pro Max (Global)";
+            return "POCO F8 Ultra / Redmi K90 Pro Max (" + region + ")";
         }
         if ("nezha".equals(code)) {
-            return "Xiaomi 17 Ultra (Global)";
+            return "Xiaomi 17 Ultra (" + region + ")";
+        }
+        if ("popsicle".equals(code)) {
+            return "Xiaomi 17 Pro Max (" + region + ")";
         }
         if ("pandora".equals(code)) {
-            return "Xiaomi 17 Pro (Global)";
+            return "Xiaomi 17 Pro (" + region + ")";
         }
         if ("pudding".equals(code)) {
-            return isCnBuild() ? "Xiaomi 17 (CN)" : "Xiaomi 17 (Global)";
+            return "Xiaomi 17 (" + region + ")";
         }
-        return "POCO F8 Ultra / Redmi K90 Pro / Xiaomi 17 Series (Global)";
+        return "POCO F8 Ultra / Redmi K90 Pro / Xiaomi 17 Series (Global/CN)";
     }
 
     private boolean isHyperOs4() {
@@ -806,6 +812,86 @@ public class MainActivity extends Activity {
                 }
             });
         }).start();
+    }
+
+    private void checkForUpdates() {
+        if (checkingUpdates) {
+            return;
+        }
+        checkingUpdates = true;
+        checkUpdatesBtn.setEnabled(false);
+        checkUpdatesBtn.setText("CHECKING FOR UPDATES…");
+        appendLog("checking GitHub for new eGUNS root releases…");
+
+        new Thread(() -> {
+            try {
+                UpdateChecker.ReleaseInfo info =
+                        UpdateChecker.checkLatest(BuildConfig.VERSION_NAME);
+                ui.post(() -> {
+                    checkingUpdates = false;
+                    checkUpdatesBtn.setEnabled(true);
+                    checkUpdatesBtn.setText("CHECK FOR UPDATES");
+                    if (info.isNewer) {
+                        appendLog("update available: " + info.tagName
+                                + " (current: v" + BuildConfig.VERSION_NAME + ")");
+                        StringBuilder msg = new StringBuilder();
+                        msg.append("Current: v").append(BuildConfig.VERSION_NAME)
+                                .append("\nLatest: ").append(info.tagName);
+                        if (!info.notes.isEmpty()) {
+                            String trimmed = info.notes.length() > 400
+                                    ? info.notes.substring(0, 400) + "…"
+                                    : info.notes;
+                            msg.append("\n\n").append(trimmed);
+                        }
+                        AlertDialog.Builder dlg = new AlertDialog.Builder(this)
+                                .setTitle("New version available")
+                                .setMessage(msg.toString())
+                                .setNegativeButton("Close", null);
+                        if (info.apkUrl != null) {
+                            dlg.setPositiveButton("Download APK",
+                                    (d, w) -> openUrl(info.apkUrl));
+                            dlg.setNeutralButton("Open Release",
+                                    (d, w) -> openUrl(info.htmlUrl));
+                        } else {
+                            dlg.setPositiveButton("Open Release",
+                                    (d, w) -> openUrl(info.htmlUrl));
+                        }
+                        dlg.show();
+                    } else {
+                        appendLog("up to date (current: v" + BuildConfig.VERSION_NAME
+                                + ", latest: " + info.tagName + ")");
+                        new AlertDialog.Builder(this)
+                                .setTitle("Up to date")
+                                .setMessage("You already have the latest version of eGUNS root ("
+                                        + "v" + BuildConfig.VERSION_NAME + ").")
+                                .setPositiveButton("OK", null)
+                                .setNeutralButton("GitHub Releases",
+                                        (d, w) -> openUrl(UpdateChecker.RELEASES_PAGE_URL))
+                                .show();
+                    }
+                });
+            } catch (Throwable t) {
+                ui.post(() -> {
+                    checkingUpdates = false;
+                    checkUpdatesBtn.setEnabled(true);
+                    checkUpdatesBtn.setText("CHECK FOR UPDATES");
+                    String err = t.getMessage() != null
+                            ? t.getMessage()
+                            : t.getClass().getSimpleName();
+                    appendLog("update check failed: " + err);
+                    toast("Update check failed: " + err);
+                });
+            }
+        }, "eguns-update-check").start();
+    }
+
+    private void openUrl(String url) {
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            startActivity(intent);
+        } catch (Throwable t) {
+            toast("Could not open link: " + t.getClass().getSimpleName());
+        }
     }
 
     private void toast(String s) {
