@@ -25,7 +25,7 @@
                 android:layout_height="48dp"
                 android:contentDescription="@string/app_name"
                 android:scaleType="centerCrop"
-                android:src="@mipmap/ic_launcher" />
+                android:src="@drawable/ic_launcher_fg" />
 
             <LinearLayout
                 android:layout_width="0dp"
