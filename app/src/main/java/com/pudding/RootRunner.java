@@ -1,11 +1,14 @@
 package com.pudding;
 
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.os.Build;
 
 import java.io.BufferedReader;
+import java.io.FileReader;
 import java.io.InputStreamReader;
 import java.lang.reflect.Method;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import rikka.shizuku.Shizuku;
 
@@ -23,6 +26,7 @@ public class RootRunner implements Runnable {
 
     private static final String TIMER_LOG = "/data/local/tmp/timer.log";
     private static final long TIMEOUT_MS = 200_000L;
+    private static final AtomicBoolean ACTIVE = new AtomicBoolean(false);
 
     private final Context ctx;
     private final String ksuPkg;
@@ -32,6 +36,10 @@ public class RootRunner implements Runnable {
         this.ctx = ctx;
         this.ksuPkg = ksuPkg;
         this.sink = sink;
+    }
+
+    public static boolean isRunning() {
+        return ACTIVE.get();
     }
 
     /** Shizuku.newProcess is a hidden static API; invoke it reflectively. */
@@ -68,6 +76,69 @@ public class RootRunner implements Runnable {
         return sh(command, new String[]{});
     }
 
+    public static boolean isKsuModuleLoaded() {
+        try (BufferedReader r = new BufferedReader(new FileReader("/proc/modules"))) {
+            String line;
+            while ((line = r.readLine()) != null) {
+                if (line.contains("kernelsu") || line.contains("sukisu")) {
+                    return true;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
+    }
+
+    public static boolean isRootedThroughShizuku() {
+        if (isKsuModuleLoaded()) {
+            return true;
+        }
+        try {
+            if (!Shizuku.pingBinder()
+                    || Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) {
+                return false;
+            }
+            String out = runShizukuCommand("/system/bin/su -c id 2>&1");
+            if (out != null && out.contains("uid=0")) {
+                return true;
+            }
+            out = runShizukuCommand("su -c id 2>&1");
+            if (out != null && out.contains("uid=0")) {
+                return true;
+            }
+            out = runShizukuCommand("/data/adb/ksu/bin/su -c id 2>&1");
+            if (out != null && out.contains("uid=0")) {
+                return true;
+            }
+            String mods = runShizukuCommand(
+                    "grep -i -E 'kernelsu|sukisu' /proc/modules 2>&1");
+            return mods != null && (mods.contains("kernelsu") || mods.contains("sukisu"));
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    /**
+     * Triggers a userspace soft reboot keeping the loaded KernelSU module active.
+     * Uses ksud soft-reboot when available, falling back to restarting zygote via init.
+     */
+    public static String performSoftReboot() {
+        String cmd = "SU_BIN=\"\"; "
+                + "for s in /system/bin/su /data/adb/ksu/bin/su $(command -v su 2>/dev/null); do "
+                + "  if [ -x \"$s\" ]; then SU_BIN=\"$s\"; break; fi; "
+                + "done; "
+                + "if [ -z \"$SU_BIN\" ]; then echo NO_SU_FOUND; exit 1; fi; "
+                + "\"$SU_BIN\" -c '"
+                + "if [ -x /data/adb/ksud ] && /data/adb/ksud --help 2>&1 | grep -q \"soft-reboot\"; then "
+                + "  /data/adb/ksud soft-reboot; "
+                + "elif [ -x /data/adb/ksu/bin/ksud ] && /data/adb/ksu/bin/ksud --help 2>&1 | grep -q \"soft-reboot\"; then "
+                + "  /data/adb/ksu/bin/ksud soft-reboot; "
+                + "else "
+                + "  setprop ctl.restart zygote; "
+                + "fi' 2>&1";
+        return runShizukuCommand(cmd);
+    }
+
     private static String sh(String command) {
         return sh(command, new String[]{});
     }
@@ -85,6 +156,10 @@ public class RootRunner implements Runnable {
 
     @Override
     public void run() {
+        if (!ACTIVE.compareAndSet(false, true)) {
+            sink.onDone(false, "Another run is already in progress.");
+            return;
+        }
         try {
             String libName = isCnBuild() ? "libtimer-cn.so" : "libtimer.so";
             String lib = ctx.getApplicationInfo().nativeLibraryDir + "/" + libName;
@@ -134,6 +209,8 @@ public class RootRunner implements Runnable {
             sink.onDone(false, "Timed out. Reboot and retry.");
         } catch (Throwable t) {
             sink.onDone(false, "ERROR: " + t);
+        } finally {
+            ACTIVE.set(false);
         }
     }
 }

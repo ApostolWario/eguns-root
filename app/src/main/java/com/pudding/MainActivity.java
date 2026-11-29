@@ -19,6 +19,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ArrayAdapter;
 import android.widget.Spinner;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -70,6 +71,8 @@ public class MainActivity extends Activity {
     private Button clearRunLogBtn;
     private EditText pkgEdit;
     private Spinner managerSpinner;
+    private Switch startAtBootSwitch;
+    private Switch autoSoftRebootSwitch;
     private SharedPreferences prefs;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private volatile boolean running = false;
@@ -104,10 +107,12 @@ public class MainActivity extends Activity {
         clearRunLogBtn = findViewById(R.id.clear_run_log);
         pkgEdit = findViewById(R.id.pkg);
         managerSpinner = findViewById(R.id.manager_spinner);
+        startAtBootSwitch = findViewById(R.id.switch_start_at_boot);
+        autoSoftRebootSwitch = findViewById(R.id.switch_auto_soft_reboot);
         logView.setMovementMethod(new ScrollingMovementMethod());
         logView.setTextIsSelectable(false);
 
-        prefs = getSharedPreferences("cfg", MODE_PRIVATE);
+        prefs = AppPrefs.get(this);
         Notifier.ensureChannel(this);
         if (Build.VERSION.SDK_INT >= 33
                 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
@@ -118,7 +123,7 @@ public class MainActivity extends Activity {
         ArrayAdapter<String> managerAdapter = new ArrayAdapter<>(
                 this, android.R.layout.simple_spinner_dropdown_item, managerLabels);
         managerSpinner.setAdapter(managerAdapter);
-        selectManager(prefs.getString("ksu_pkg", detectManagerPackage()));
+        selectManager(prefs.getString(AppPrefs.KEY_KSU_PKG, detectManagerPackage()));
         managerSpinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(android.widget.AdapterView<?> parent, android.view.View view,
@@ -127,6 +132,7 @@ public class MainActivity extends Activity {
                 pkgEdit.setEnabled(custom);
                 if (!custom) {
                     pkgEdit.setText(managerPackages[position]);
+                    AppPrefs.setKsuPackage(MainActivity.this, managerPackages[position]);
                 }
             }
 
@@ -134,6 +140,8 @@ public class MainActivity extends Activity {
             public void onNothingSelected(android.widget.AdapterView<?> parent) {
             }
         });
+
+        setupOptions();
 
         Shizuku.addRequestPermissionResultListener(permListener);
         rootBtn.setOnClickListener(v -> startRoot());
@@ -521,13 +529,50 @@ public class MainActivity extends Activity {
                         + rootState + "\n"
                         + shizuku);
         shizukuBtn.setText(shizukuReady ? "SHIZUKU ACCESS GRANTED" : "REQUEST SHIZUKU ACCESS");
-        rootBtn.setText(running ? "RUNNING… (reboot if stuck)" : "ROOT THIS BOOT");
-        rootBtn.setEnabled(shizukuReady && !running);
+        boolean active = running || RootRunner.isRunning();
+        rootBtn.setText(active ? "RUNNING… (reboot if stuck)" : "ROOT THIS BOOT");
+        rootBtn.setEnabled(shizukuReady && !active);
         rebootBtn.setEnabled(shizukuReady);
         shutdownBtn.setEnabled(shizukuReady);
         softBootBtn.setVisibility(rooted ? android.view.View.VISIBLE : android.view.View.GONE);
-        softBootBtn.setEnabled(rooted && !running);
+        softBootBtn.setEnabled(rooted && !active);
         copyRunLogBtn.setEnabled(logView.length() > 0);
+    }
+
+    private void setupOptions() {
+        startAtBootSwitch.setChecked(AppPrefs.isStartAtBoot(this));
+        autoSoftRebootSwitch.setChecked(AppPrefs.isAutoSoftReboot(this));
+
+        android.view.View startRow = findViewById(R.id.row_start_at_boot);
+        if (startRow != null) {
+            startRow.setOnClickListener(v -> startAtBootSwitch.toggle());
+        }
+        android.view.View softRow = findViewById(R.id.row_auto_soft_reboot);
+        if (softRow != null) {
+            softRow.setOnClickListener(v -> autoSoftRebootSwitch.toggle());
+        }
+
+        startAtBootSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            AppPrefs.setStartAtBoot(this, isChecked);
+            saveCurrentPackageIfValid();
+            appendLog("Start at Boot: " + (isChecked ? "enabled" : "disabled"));
+            if (isChecked) {
+                appendLog("Note: on HyperOS, allow Autostart for eGUNS root & Shizuku so boot execution runs reliably.");
+            }
+        });
+
+        autoSoftRebootSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            AppPrefs.setAutoSoftReboot(this, isChecked);
+            saveCurrentPackageIfValid();
+            appendLog("Auto Soft Reboot: " + (isChecked ? "enabled" : "disabled"));
+        });
+    }
+
+    private void saveCurrentPackageIfValid() {
+        String pkg = pkgEdit.getText().toString().trim();
+        if (!pkg.isEmpty() && pkg.matches("[a-zA-Z0-9.]+")) {
+            AppPrefs.setKsuPackage(this, pkg);
+        }
     }
 
     private boolean packageInstalled(String packageName) {
@@ -652,7 +697,8 @@ public class MainActivity extends Activity {
     }
 
     private void runRoot() {
-        if (running) {
+        if (running || RootRunner.isRunning()) {
+            toast("A root run is already in progress");
             return;
         }
         String pkg = pkgEdit.getText().toString().trim();
@@ -687,7 +733,7 @@ public class MainActivity extends Activity {
             return;
         }
 
-        prefs.edit().putString("ksu_pkg", pkg).apply();
+        AppPrefs.setKsuPackage(this, pkg);
 
         running = true;
         rootBtn.setEnabled(false);
@@ -703,9 +749,15 @@ public class MainActivity extends Activity {
 
             @Override
             public void onDone(boolean ok, String summary) {
+                boolean autoSoft = ok && AppPrefs.isAutoSoftReboot(MainActivity.this);
+                if (ok) {
+                    AppPrefs.markCurrentBootHandled(MainActivity.this);
+                }
                 Notifier.notify(MainActivity.this,
-                        ok ? "eGUNS root: rooted" : "eGUNS root: failed",
-                        ok ? summary : summary + " Reboot and retry.",
+                        autoSoft ? "eGUNS root: Auto Soft Reboot"
+                                : (ok ? "eGUNS root: rooted" : "eGUNS root: failed"),
+                        autoSoft ? "Root active. Restarting userspace…"
+                                : (ok ? summary : summary + " Reboot and retry."),
                         Notifier.ID_AUTO);
                 ui.post(() -> {
                     appendLog(summary);
@@ -716,9 +768,33 @@ public class MainActivity extends Activity {
                     running = false;
                     rootBtn.setEnabled(true);
                     refreshStatus();
+                    if (autoSoft) {
+                        triggerAutoSoftReboot();
+                    }
                 });
             }
         })).start();
+    }
+
+    private void triggerAutoSoftReboot() {
+        appendLog("Auto Soft Reboot enabled — restarting userspace in 2s…");
+        toast("Auto Soft Reboot in 2s…");
+        new Thread(() -> {
+            try {
+                Thread.sleep(2000);
+            } catch (InterruptedException ignored) {
+            }
+            String out = RootRunner.performSoftReboot();
+            String o = out == null ? "" : out.trim();
+            if (o.contains("NO_SU_FOUND") || o.contains("SecurityException")
+                    || o.contains("denied") || o.contains("Permission")
+                    || o.contains("not permitted")) {
+                ui.post(() -> {
+                    appendLog("Auto Soft Reboot shell fallback failed (" + o + ") — opening manager…");
+                    softRebootDevice();
+                });
+            }
+        }, "eguns-auto-soft-reboot").start();
     }
 
     private void appendLog(String s) {
