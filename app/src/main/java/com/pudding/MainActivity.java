@@ -268,29 +268,23 @@ public class MainActivity extends Activity {
 
     /** Global 4.0.1.0 (verified on hardware) or China CN (Dream-Rainy verified). */
     private boolean isVerifiedBuild() {
-    if (!isPuddingDevice()) {
-        return false;
-    }
-    for (String s : buildSources()) {
-        // Añadimos tu versión exacta OS4.0.2.0.XPMMIXM
-        if (s != null && (s.contains(EXPECT_BUILD) || s.contains("CNXM") || s.contains("OS4.0.2.0.XPMMIXM"))) {
-            return true;
+        if (!isPuddingDevice()) {
+            return false;
         }
-    }
-    return false;
-}
         for (String s : buildSources()) {
-            if (s != null && (s.contains(EXPECT_BUILD) || s.contains("CNXM"))) {
+            // Añadimos tu versión exacta OS4.0.2.0.XPMMIXM
+            if (s != null && (s.contains(EXPECT_BUILD) || s.contains("CNXM") || s.contains("OS4.0.2.0.XPMMIXM"))) {
                 return true;
             }
         }
         return false;
     }
-   private boolean isPuddingDevice() {
-    // Añadimos "myron" para el POCO F8 Ultra
-    return Build.DEVICE != null && 
-           (Build.DEVICE.toLowerCase().contains("pudding") || 
-            Build.DEVICE.toLowerCase().contains("myron"));
+
+    private boolean isPuddingDevice() {
+        // Añadimos "myron" para el POCO F8 Ultra
+        return Build.DEVICE != null &&
+                (Build.DEVICE.toLowerCase().contains("pudding") ||
+                        Build.DEVICE.toLowerCase().contains("myron"));
     }
 
     private boolean isHyperOs4() {
@@ -438,14 +432,11 @@ public class MainActivity extends Activity {
         statusView.setHorizontallyScrolling(false);
         statusView.setSingleLine(false);
         statusView.setText(
-        target + "\n"
-                + "Device   " + dev + "\n"
-                + "Target   POCO F8 Ultra (Ported)\n" // <--- Texto cambiado
-                + "Build    " + build + "\n"
-                + payloadLine + "\n"
-                + rootState + "\n"
-                + shizuku);
-                \n"
+                target + "\n"
+                        + "Device   " + dev + "\n"
+                        + "Target   POCO F8 Ultra (Ported)\n" // <--- Texto cambiado
+                        + "Build    " + build + "\n"
+                        + payloadLine + "\n"
                         + rootState + "\n"
                         + shizuku);
         shizukuBtn.setText(shizukuReady ? "SHIZUKU ACCESS GRANTED" : "REQUEST SHIZUKU ACCESS");
