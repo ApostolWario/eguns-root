@@ -165,6 +165,7 @@ public class RootRunner implements Runnable {
             String lib = ctx.getApplicationInfo().nativeLibraryDir + "/" + libName;
             String tmp = "/data/local/tmp/a/ptimer";
             String launch = "export PATH=/system/bin:/system/xbin:/sbin; "
+                    + "rm -f " + TIMER_LOG + "; "
                     + "mkdir -p /data/local/tmp/a; "
                     + "cp '" + lib + "' " + tmp + " && chmod 755 " + tmp
                     + " && cd /data/local/tmp"

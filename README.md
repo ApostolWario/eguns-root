@@ -89,9 +89,10 @@ full **Reboot** drops the LKM and you must re-root.
 
 - **Start at Boot:** Automatically runs eGUNS root once per hardware boot via a
   foreground service (`BootReceiver` → `BootService`), waiting up to 90 s for
-  Shizuku. Skips Safe Mode and uses `/proc/sys/kernel/random/boot_id` so it
-  never re-runs after a soft reboot. On HyperOS, enable **Autostart** for both
-  eGUNS root and Shizuku.
+  Shizuku plus a 15 s stabilization delay before launching, and saves the boot
+  log to `RUN LOG`. Skips Safe Mode and uses `/proc/sys/kernel/random/boot_id`
+  so it never re-runs after a soft reboot. On HyperOS, enable **Autostart** for
+  both eGUNS root and Shizuku.
 - **Auto Soft Reboot:** Applies to both **Manual Start** and **Start at Boot**.
   After root succeeds, automatically triggers a userspace soft reboot via
   `ksud soft-reboot` (falling back to `setprop ctl.restart zygote` as root).

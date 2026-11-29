@@ -172,6 +172,10 @@ public class MainActivity extends Activity {
         } else if (km == 0) {
             appendLog("kernel matches payload offsets (" + kernelVersion() + ")");
         }
+        String bootLog = AppPrefs.getCurrentBootLog(this);
+        if (bootLog != null && !bootLog.trim().isEmpty()) {
+            appendLog(bootLog.trim());
+        }
     }
 
     @Override
@@ -753,11 +757,14 @@ public class MainActivity extends Activity {
                 if (ok) {
                     AppPrefs.markCurrentBootHandled(MainActivity.this);
                 }
+                String notifyMsg = autoSoft ? "Root active. Restarting userspace…"
+                        : (ok || summary.toLowerCase(java.util.Locale.ROOT).contains("reboot")
+                                ? summary
+                                : summary + " Reboot and retry.");
                 Notifier.notify(MainActivity.this,
                         autoSoft ? "eGUNS root: Auto Soft Reboot"
                                 : (ok ? "eGUNS root: rooted" : "eGUNS root: failed"),
-                        autoSoft ? "Root active. Restarting userspace…"
-                                : (ok ? summary : summary + " Reboot and retry."),
+                        notifyMsg,
                         Notifier.ID_AUTO);
                 ui.post(() -> {
                     appendLog(summary);
@@ -810,6 +817,7 @@ public class MainActivity extends Activity {
 
     private void clearLog() {
         logView.setText("");
+        AppPrefs.clearLastBootLog(this);
         copyRunLogBtn.setEnabled(false);
     }
 

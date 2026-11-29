@@ -16,6 +16,8 @@ public final class AppPrefs {
     public static final String KEY_START_AT_BOOT = "start_at_boot";
     public static final String KEY_AUTO_SOFT_REBOOT = "auto_soft_reboot";
     private static final String KEY_LAST_BOOT_ID = "last_boot_id";
+    private static final String KEY_LAST_BOOT_LOG = "last_boot_log";
+    private static final String KEY_LAST_BOOT_LOG_ID = "last_boot_log_id";
 
     public static final String DEFAULT_SPOOF_PKG = "kqvdie.zeykvw.hpbcyd";
 
@@ -86,6 +88,28 @@ public final class AppPrefs {
         }
         String last = get(ctx).getString(KEY_LAST_BOOT_ID, "");
         return bootId.equals(last);
+    }
+
+    public static void saveLastBootLog(Context ctx, String logText) {
+        String bootId = readBootId();
+        get(ctx).edit()
+                .putString(KEY_LAST_BOOT_LOG, logText == null ? "" : logText)
+                .putString(KEY_LAST_BOOT_LOG_ID, bootId)
+                .apply();
+    }
+
+    /** Returns the saved Start-at-Boot log if it belongs to the current kernel boot. */
+    public static String getCurrentBootLog(Context ctx) {
+        String bootId = readBootId();
+        String savedId = get(ctx).getString(KEY_LAST_BOOT_LOG_ID, "");
+        if (!bootId.isEmpty() && !bootId.equals(savedId)) {
+            return "";
+        }
+        return get(ctx).getString(KEY_LAST_BOOT_LOG, "");
+    }
+
+    public static void clearLastBootLog(Context ctx) {
+        get(ctx).edit().remove(KEY_LAST_BOOT_LOG).remove(KEY_LAST_BOOT_LOG_ID).apply();
     }
 
     public static boolean isPackageInstalled(Context ctx, String packageName) {

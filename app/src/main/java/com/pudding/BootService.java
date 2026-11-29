@@ -15,13 +15,14 @@ import rikka.shizuku.Shizuku;
 
 /**
  * Foreground service invoked by {@link BootReceiver} when "Start at Boot" is enabled.
- * Waits for Shizuku to come online, runs {@link RootRunner} once per kernel boot,
- * and triggers a soft reboot when "Auto Soft Reboot" is enabled.
+ * Waits for Shizuku to come online and lets the system settle before running
+ * {@link RootRunner} once per kernel boot, triggering a soft reboot if enabled.
  */
 public class BootService extends Service {
 
     private static final long SHIZUKU_WAIT_MS = 90_000L;
     private static final long SHIZUKU_POLL_MS = 2_000L;
+    private static final long BOOT_SETTLE_DELAY_MS = 15_000L;
     private static final AtomicBoolean STARTED = new AtomicBoolean(false);
 
     @Override
@@ -56,20 +57,40 @@ public class BootService extends Service {
         }
     }
 
+    private void recordLine(StringBuilder logBuf, String line) {
+        if (line == null || line.isEmpty()) {
+            return;
+        }
+        logBuf.append(line).append('\n');
+        AppPrefs.saveLastBootLog(this, logBuf.toString());
+    }
+
     private void runBootFlow() {
+        StringBuilder bootLog = new StringBuilder();
         try {
             if (!AppPrefs.isStartAtBoot(this) || AppPrefs.isCurrentBootHandled(this)) {
                 return;
             }
+            recordLine(bootLog, "=== Start at Boot triggered ===");
             if (!waitForShizuku()) {
+                recordLine(bootLog, "Shizuku not ready within 90s.");
                 Notifier.notify(this,
                         "eGUNS root: Shizuku not ready at boot",
                         "Start Shizuku and grant permission, then run eGUNS root manually.",
                         Notifier.ID_AUTO);
                 return;
             }
+            recordLine(bootLog, "Shizuku ready. Waiting 15s for system to settle…");
+            updateOngoing("Shizuku ready — waiting 15s for system to settle…");
+            try {
+                Thread.sleep(BOOT_SETTLE_DELAY_MS);
+            } catch (InterruptedException e) {
+                return;
+            }
+
             if (RootRunner.isRootedThroughShizuku()) {
                 AppPrefs.markCurrentBootHandled(this);
+                recordLine(bootLog, "Already rooted on this boot; skipping.");
                 Notifier.notify(this,
                         "eGUNS root: already rooted",
                         "KernelSU is already active on this boot.",
@@ -79,6 +100,7 @@ public class BootService extends Service {
 
             String pkg = AppPrefs.resolveManagerPackage(this);
             if (pkg.isEmpty()) {
+                recordLine(bootLog, "No installed KernelSU manager found.");
                 Notifier.notify(this,
                         "eGUNS root: manager not found",
                         "No installed KernelSU manager was found for Start at Boot.",
@@ -87,6 +109,7 @@ public class BootService extends Service {
             }
 
             AppPrefs.markCurrentBootHandled(this);
+            recordLine(bootLog, "Running with manager: " + pkg);
             updateOngoing("Running with manager " + pkg + "…");
 
             final boolean[] succeeded = {false};
@@ -96,6 +119,7 @@ public class BootService extends Service {
                 @Override
                 public void onLine(String line) {
                     if (line != null && !line.isEmpty()) {
+                        recordLine(bootLog, line);
                         updateOngoing(line);
                     }
                 }
@@ -103,13 +127,15 @@ public class BootService extends Service {
                 @Override
                 public void onDone(boolean ok, String summary) {
                     succeeded[0] = ok;
-                    finalSummary[0] = summary;
+                    finalSummary[0] = summary == null ? "" : summary;
+                    recordLine(bootLog, finalSummary[0]);
                 }
             });
             runner.run();
 
             if (succeeded[0]) {
                 if (AppPrefs.isAutoSoftReboot(this)) {
+                    recordLine(bootLog, "Auto Soft Reboot enabled — restarting userspace…");
                     updateOngoing("Rooted — performing Auto Soft Reboot…");
                     Notifier.notify(this,
                             "eGUNS root: Auto Soft Reboot",
@@ -123,6 +149,7 @@ public class BootService extends Service {
                     if (out != null && (out.contains("NO_SU_FOUND")
                             || out.contains("denied")
                             || out.contains("Permission"))) {
+                        recordLine(bootLog, "Auto Soft Reboot error: " + out.trim());
                         Notifier.notify(this,
                                 "eGUNS root: rooted (soft reboot failed)",
                                 "Soft reboot command returned: " + out.trim(),
@@ -135,12 +162,17 @@ public class BootService extends Service {
                             Notifier.ID_AUTO);
                 }
             } else {
+                String msg = finalSummary[0];
+                if (!msg.toLowerCase(java.util.Locale.ROOT).contains("reboot")) {
+                    msg = msg + " Reboot and retry.";
+                }
                 Notifier.notify(this,
                         "eGUNS root: boot run failed",
-                        finalSummary[0] + " Reboot and retry.",
+                        msg,
                         Notifier.ID_AUTO);
             }
         } catch (Throwable t) {
+            recordLine(bootLog, "Boot error: " + t);
             Notifier.notify(this,
                     "eGUNS root: boot error",
                     String.valueOf(t),
