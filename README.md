@@ -1,4 +1,4 @@
-# eGUNS root es un port de PuddingRoot con soporte para POCO F8 Ultra, Redmi K90 Pro / K90 Pro Max y la serie Xiaomi 17 (Global).
+# eGUNS root es un port de PuddingRoot con soporte para POCO F8 Ultra, Redmi K90 Pro / K90 Pro Max y la serie Xiaomi 17 (Global/CN).
 
 
 
