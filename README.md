@@ -1,5 +1,10 @@
 # eGUNS root es un port de PuddingRoot con soporte para el Poco F8 ULTRA y Xiaomi 17.
 
+
+
+<img src="https://raw.githubusercontent.com/ApostolWario/eguns-root/refs/heads/main/Screenshot_2026-11-29-06-19-04-205_com.rifsxd.ksunext.jpg">
+
+<img src="https://raw.githubusercontent.com/ApostolWario/eguns-root/refs/heads/main/Screenshot_2026-11-29-06-18-48-506_com.iboalali.basicrootchecker.jpg">
 ****
 
 
