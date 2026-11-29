@@ -20,7 +20,7 @@ public final class Notifier {
     public static void ensureChannel(Context ctx) {
         NotificationManager nm = ctx.getSystemService(NotificationManager.class);
         NotificationChannel ch = new NotificationChannel(
-                CHANNEL, "PuddingRoot", NotificationManager.IMPORTANCE_HIGH);
+                CHANNEL, "eGUNS root para Poco F8 ULTRA", NotificationManager.IMPORTANCE_HIGH);
         nm.createNotificationChannel(ch);
     }
 
@@ -36,7 +36,7 @@ public final class Notifier {
         PendingIntent pi = PendingIntent.getActivity(ctx, 0, i,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification n = new Notification.Builder(ctx, CHANNEL)
-                .setSmallIcon(R.drawable.ic_launcher)
+                .setSmallIcon(R.mipmap.ic_launcher)
                 .setContentTitle(title)
                 .setContentText(text)
                 .setStyle(new Notification.BigTextStyle().bigText(text))

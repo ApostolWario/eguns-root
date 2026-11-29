@@ -39,7 +39,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: PuddingRoot-apk
+          name: eGUNS-root-Poco-F8-ULTRA-apk
           path: app/build/outputs/apk/release/*.apk
 
       - name: Create prerelease
@@ -48,10 +48,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION="$(cat version.txt)"
-          cp app/build/outputs/apk/release/app-release.apk "PuddingRoot-${VERSION}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "eGUNS-root-Poco-F8-ULTRA-${VERSION}.apk"
           gh release delete "v${VERSION}" --cleanup-tag --yes --repo "$GITHUB_REPOSITORY" 2>/dev/null || true
-          gh release create "v${VERSION}" "PuddingRoot-${VERSION}.apk" \
+          gh release create "v${VERSION}" "eGUNS-root-Poco-F8-ULTRA-${VERSION}.apk" \
             --repo "$GITHUB_REPOSITORY" \
-            --title "PuddingRoot ${VERSION}" \
-            --notes "PuddingRoot beta ${VERSION}. Install only on the supported Xiaomi 17 Global build." \
+            --title "eGUNS root para Poco F8 ULTRA ${VERSION}" \
+            --notes "eGUNS root para Poco F8 ULTRA ${VERSION} (un port basado en Pudding Root)." \
             --prerelease

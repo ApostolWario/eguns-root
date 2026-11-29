@@ -23,8 +23,9 @@
             <ImageView
                 android:layout_width="48dp"
                 android:layout_height="48dp"
-                android:contentDescription="Pudding Root"
-                android:src="@drawable/ic_launcher" />
+                android:contentDescription="@string/app_name"
+                android:scaleType="centerCrop"
+                android:src="@mipmap/ic_launcher" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -36,15 +37,15 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Pudding Root"
+                    android:text="eGUNS root para Poco F8 ULTRA"
                     android:textColor="#FFF7E8"
-                    android:textSize="26sp"
+                    android:textSize="22sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="A one-tap root bridge for Xiaomi 17"
+                    android:text="Un port basado en Pudding Root"
                     android:textColor="#9BA5B4"
                     android:textSize="13sp" />
             </LinearLayout>
