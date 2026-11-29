@@ -46,9 +46,18 @@
                     android:id="@+id/subtitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Port basado en Pudding Root · by @apostolwario"
+                    android:text="Port basado en Pudding Root"
                     android:textColor="#9BA5B4"
                     android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/author_credit"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Made with ❤️ in Venezuela by @apostolwario 🇻🇪"
+                    android:textColor="#9BA5B4"
+                    android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
 

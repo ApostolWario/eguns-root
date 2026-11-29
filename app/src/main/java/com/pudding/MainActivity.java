@@ -97,8 +97,7 @@ public class MainActivity extends Activity {
         setContentView(R.layout.activity_main);
         TextView subtitleView = findViewById(R.id.subtitle);
         if (subtitleView != null) {
-            subtitleView.setText("v" + BuildConfig.VERSION_NAME
-                    + " · Port basado en Pudding Root · by @apostolwario");
+            subtitleView.setText("v" + BuildConfig.VERSION_NAME + " Port basado en Pudding Root");
         }
         statusView = findViewById(R.id.status);
         logView = findViewById(R.id.log);
