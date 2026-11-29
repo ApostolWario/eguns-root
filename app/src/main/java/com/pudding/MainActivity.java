@@ -623,7 +623,7 @@ public class MainActivity extends Activity {
             @Override
             public void onDone(boolean ok, String summary) {
                 Notifier.notify(MainActivity.this,
-                        ok ? "eGUNS root para Poco F8 ULTRA: rooted" : "eGUNS root para Poco F8 ULTRA: failed",
+                        ok ? "eGUNS root: rooted" : "eGUNS root: failed",
                         ok ? summary : summary + " Reboot and retry.",
                         Notifier.ID_AUTO);
                 ui.post(() -> {
@@ -647,7 +647,7 @@ public class MainActivity extends Activity {
 
     private void copyLog() {
         ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-        clipboard.setPrimaryClip(ClipData.newPlainText("eGUNS root para Poco F8 ULTRA log", logView.getText()));
+        clipboard.setPrimaryClip(ClipData.newPlainText("eGUNS root log", logView.getText()));
         toast("Log copied");
     }
 

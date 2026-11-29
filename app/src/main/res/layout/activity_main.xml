@@ -37,9 +37,9 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="eGUNS root para Poco F8 ULTRA"
+                    android:text="eGUNS root"
                     android:textColor="#FFF7E8"
-                    android:textSize="22sp"
+                    android:textSize="26sp"
                     android:textStyle="bold" />
 
                 <TextView

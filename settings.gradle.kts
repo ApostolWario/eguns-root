@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "eGUNS-root-Poco-F8-ULTRA"
+rootProject.name = "eGUNS-root"
 include(":app")
