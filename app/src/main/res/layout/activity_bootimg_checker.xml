@@ -26,7 +26,7 @@
                 android:layout_height="48dp"
                 android:contentDescription="Boot Image Checker"
                 android:scaleType="centerCrop"
-                android:src="@drawable/ic_launcher_fg" />
+                android:src="@mipmap/ic_launcher" />
 
             <LinearLayout
                 android:layout_width="0dp"

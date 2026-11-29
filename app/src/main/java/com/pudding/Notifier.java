@@ -13,7 +13,6 @@ public final class Notifier {
 
     public static final String CHANNEL = "pudding";
     public static final int ID_AUTO = 1001;
-    public static final int ID_BOOT = 1002;
 
     private Notifier() {
     }
@@ -37,7 +36,7 @@ public final class Notifier {
         PendingIntent pi = PendingIntent.getActivity(ctx, 0, i,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification n = new Notification.Builder(ctx, CHANNEL)
-                .setSmallIcon(R.drawable.ic_launcher_fg)
+                .setSmallIcon(R.mipmap.ic_launcher)
                 .setContentTitle(title)
                 .setContentText(text)
                 .setStyle(new Notification.BigTextStyle().bigText(text))
@@ -45,22 +44,5 @@ public final class Notifier {
                 .setAutoCancel(true)
                 .build();
         ctx.getSystemService(NotificationManager.class).notify(id, n);
-    }
-
-    public static Notification buildOngoing(Context ctx, String title, String text) {
-        ensureChannel(ctx);
-        Intent i = new Intent(ctx, MainActivity.class);
-        i.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        PendingIntent pi = PendingIntent.getActivity(ctx, 0, i,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        return new Notification.Builder(ctx, CHANNEL)
-                .setSmallIcon(R.drawable.ic_launcher_fg)
-                .setContentTitle(title)
-                .setContentText(text)
-                .setStyle(new Notification.BigTextStyle().bigText(text))
-                .setContentIntent(pi)
-                .setOngoing(true)
-                .setOnlyAlertOnce(true)
-                .build();
     }
 }
