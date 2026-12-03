@@ -1,5 +1,5 @@
 # eGUNS root — by @apostolwario
-Un port de PuddingRoot con soporte para POCO F8 Ultra, Redmi K90 Pro / K90 Pro Max y la serie Xiaomi 17 / Xiaomi 17 Ultra (Global/CN).
+eGUNS root permite obtener root temporal en tu dispositivo con HyperOS 4.x. Basado en el proyecto PuddingRoot con soporte para POCO F8 Ultra, Redmi K90 Pro / K90 Pro Max y la serie Xiaomi 17 (Global/CN).
 <img src="https://raw.githubusercontent.com/ApostolWario/eguns-root/refs/heads/main/removebg.png">
 
 <img src="https://raw.githubusercontent.com/ApostolWario/eguns-root/refs/heads/main/Screenshot_2026-11-29-18-32-26-131_com.eguns.root.pocof8ultra.jpg">
