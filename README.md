@@ -104,9 +104,9 @@ El siguiente diagrama detalla todas las capas, componentes activos, servicios de
 ```mermaid
 flowchart TB
     subgraph UI["Capa de Presentación (Android UI · Java 17)"]
-        MA["MainActivity\n(Device Check, Root Manager,\nAcciones, Run Log 220dp)"]
+        MA["MainActivity\n(Hero Device Status, Grid 2x2,\nRoot Manager, Run Log 220dp, Dock)"]
         BCA["BootimgCheckerActivity\n(Verificador offline de boot.img)"]
-        RES["Recursos XML & Icono Adaptativo\n(activity_main, activity_bootimg_checker,\nbg_button #07940E, mipmap-anydpi-v26)"]
+        RES["Recursos XML & Icono Adaptativo\n(Tema índigo oscuro #14122D, tarjetas glass,\niconos vectoriales, mipmap-anydpi-v26)"]
         MA --- RES
         BCA --- RES
         MA -->|"Intent explícito"| BCA

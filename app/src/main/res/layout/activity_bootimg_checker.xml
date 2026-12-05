@@ -2,114 +2,160 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
-    android:background="#0D1015">
+    android:background="#14122D"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingStart="20dp"
-        android:paddingTop="22dp"
+        android:paddingTop="20dp"
         android:paddingEnd="20dp"
         android:paddingBottom="28dp">
 
-        <!-- Header -->
+        <!-- Header with circular back button -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <ImageView
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:contentDescription="Boot Image Checker"
-                android:scaleType="centerCrop"
-                android:src="@drawable/ic_launcher_fg" />
+            <ImageButton
+                android:id="@+id/back_btn"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_circle_btn"
+                android:contentDescription="Back"
+                android:padding="11dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_back"
+                android:tint="#EDE9FE"
+                android:tooltipText="Back" />
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
                 android:layout_marginStart="14dp"
+                android:layout_marginEnd="10dp"
+                android:layout_weight="1"
                 android:orientation="vertical">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:letterSpacing="-0.01"
                     android:text="Boot Image Checker"
-                    android:textColor="#FFF7E8"
-                    android:textSize="26sp"
+                    android:textColor="#FFFFFF"
+                    android:textSize="21sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:text="Verify exploit offsets against a boot.img"
-                    android:textColor="#8F9AA8"
-                    android:textSize="13sp" />
+                    android:textColor="#9F9AC7"
+                    android:textSize="12sp" />
             </LinearLayout>
+
+            <FrameLayout
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_icon_badge"
+                android:padding="10dp">
+
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="Boot Image Checker"
+                    android:src="@drawable/ic_checker"
+                    android:tint="#C4B5FD" />
+            </FrameLayout>
         </LinearLayout>
 
-        <!-- Description -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:text="Load a boot.img to verify if the current exploit offsets match. Safe, read-only, takes ~10s. Does not affect the running kernel."
-            android:textColor="#8F9AA8"
-            android:textSize="12sp" />
-
-        <!-- Pick button -->
-        <Button
-            android:id="@+id/pick_bootimg"
-            android:layout_width="match_parent"
-            android:layout_height="44dp"
-            android:layout_marginTop="14dp"
-            android:backgroundTint="#07940E"
-            android:text="SELECT BOOT.IMG"
-            android:textAllCaps="false"
-            android:textColor="#FFFFFF"
-            android:textSize="13sp" />
-
-        <!-- Progress -->
-        <ProgressBar
-            android:id="@+id/check_progress"
-            style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="match_parent"
-            android:layout_height="8dp"
-            android:layout_marginTop="10dp"
-            android:visibility="gone"
-            android:indeterminate="false"
-            android:max="100"
-            android:progress="0"
-            android:progressTint="#F3BE62"
-            android:progressBackgroundTint="#1E2530" />
-
-        <TextView
-            android:id="@+id/check_status"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:gravity="center"
-            android:text=""
-            android:textColor="#9BA5B4"
-            android:textSize="12sp"
-            android:visibility="gone" />
-
+        <!-- Description & Action Glass Card -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="18dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:letterSpacing="0.08"
+                android:text="READ-ONLY OFFSET VERIFICATION"
+                android:textColor="#A78BFA"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:lineSpacingExtra="2dp"
+                android:text="Load a boot.img to verify if the current exploit offsets match. Safe, read-only, takes ~10s. Does not affect the running kernel."
+                android:textColor="#C8C4E6"
+                android:textSize="12.5sp" />
+
+            <Button
+                android:id="@+id/pick_bootimg"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_button"
+                android:elevation="4dp"
+                android:text="SELECT BOOT.IMG"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <ProgressBar
+                android:id="@+id/check_progress"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="8dp"
+                android:layout_marginTop="14dp"
+                android:indeterminate="false"
+                android:max="100"
+                android:progress="0"
+                android:progressBackgroundTint="#2D2856"
+                android:progressTint="#A855F7"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/check_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:text=""
+                android:textColor="#DDD6FE"
+                android:textSize="12.5sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- Check Log Header -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:letterSpacing="0.08"
                 android:text="CHECK LOG"
-                android:textColor="#F3BE62"
+                android:textColor="#A78BFA"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
@@ -117,33 +163,40 @@
                 android:id="@+id/copy_check_log"
                 android:layout_width="wrap_content"
                 android:layout_height="32dp"
-                android:layout_marginStart="8dp"
-                android:backgroundTint="#07940E"
+                android:minWidth="64dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:background="@drawable/bg_pill_btn"
                 android:text="COPY"
                 android:textAllCaps="false"
-                android:textColor="#FFFFFF"
-                android:textSize="11sp" />
+                android:textColor="#EDE9FE"
+                android:textSize="11sp"
+                android:textStyle="bold" />
 
             <Button
                 android:id="@+id/clear_check_log"
                 android:layout_width="wrap_content"
                 android:layout_height="32dp"
-                android:layout_marginStart="4dp"
-                android:backgroundTint="#07940E"
+                android:layout_marginStart="8dp"
+                android:minWidth="64dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:background="@drawable/bg_pill_btn"
                 android:text="CLEAR"
                 android:textAllCaps="false"
-                android:textColor="#FFFFFF"
-                android:textSize="11sp" />
+                android:textColor="#EDE9FE"
+                android:textSize="11sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <TextView
             android:id="@+id/check_log"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:minHeight="280dp"
+            android:layout_marginTop="10dp"
             android:background="@drawable/bg_card"
             android:fontFamily="monospace"
+            android:minHeight="280dp"
             android:padding="14dp"
             android:textColor="#B9F6CA"
             android:textIsSelectable="false"
@@ -153,12 +206,13 @@
         <Button
             android:id="@+id/close_btn"
             android:layout_width="match_parent"
-            android:layout_height="44dp"
+            android:layout_height="46dp"
             android:layout_marginTop="16dp"
-            android:backgroundTint="#07940E"
+            android:background="@drawable/bg_pill_btn"
             android:text="CLOSE"
             android:textAllCaps="false"
-            android:textColor="#FFFFFF"
-            android:textSize="13sp" />
+            android:textColor="#EDE9FE"
+            android:textSize="13sp"
+            android:textStyle="bold" />
     </LinearLayout>
 </ScrollView>

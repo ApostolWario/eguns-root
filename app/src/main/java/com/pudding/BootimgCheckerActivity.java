@@ -5,11 +5,13 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.ContentResolver;
 import android.content.Intent;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -38,6 +40,7 @@ public class BootimgCheckerActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_bootimg_checker);
 
+        ImageButton backBtn = findViewById(R.id.back_btn);
         pickBtn = findViewById(R.id.pick_bootimg);
         closeBtn = findViewById(R.id.close_btn);
         copyLogBtn = findViewById(R.id.copy_check_log);
@@ -46,6 +49,9 @@ public class BootimgCheckerActivity extends Activity {
         statusView = findViewById(R.id.check_status);
         logView = findViewById(R.id.check_log);
 
+        if (backBtn != null) {
+            backBtn.setOnClickListener(v -> finish());
+        }
         pickBtn.setOnClickListener(v -> pickBootimg());
         closeBtn.setOnClickListener(v -> finish());
         copyLogBtn.setOnClickListener(v -> copyLog());
@@ -91,6 +97,7 @@ public class BootimgCheckerActivity extends Activity {
             progress.setVisibility(android.view.View.VISIBLE);
             progress.setProgress(0);
             statusView.setVisibility(android.view.View.VISIBLE);
+            statusView.setTextColor(Color.parseColor("#DDD6FE"));
             statusView.setText("Preparing…");
             logView.setText("");  // clear log on new selection
         });
@@ -176,9 +183,11 @@ public class BootimgCheckerActivity extends Activity {
                     ui.post(() -> {
                         if (ok_global || ok_cn) {
                             String type = ok_cn ? "CN" : "Global";
+                            statusView.setTextColor(Color.parseColor("#4ADE80"));
                             statusView.setText("✓ PASS — " + type + " offsets match");
                             appendLog("RESULT: ✓ PASS — " + type + " call sites match the exploit offsets");
                         } else {
+                            statusView.setTextColor(Color.parseColor("#FCA5A5"));
                             statusView.setText("✗ FAIL — offsets do not match");
                             appendLog("RESULT: ✗ FAIL — call site mismatch (new offsets needed)");
                         }
@@ -186,6 +195,7 @@ public class BootimgCheckerActivity extends Activity {
                 }
             } catch (Throwable t) {
                 ui.post(() -> {
+                    statusView.setTextColor(Color.parseColor("#FCA5A5"));
                     statusView.setText("Error: " + t.getMessage());
                     appendLog("ERROR: " + t);
                 });

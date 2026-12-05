@@ -1,317 +1,705 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
-    android:background="#0D1015">
+    android:background="#14122D">
 
-    <LinearLayout
+    <ScrollView
+        android:id="@+id/main_scroll"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingStart="20dp"
-        android:paddingTop="22dp"
-        android:paddingEnd="20dp"
-        android:paddingBottom="28dp">
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingTop="20dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="116dp">
 
-            <ImageView
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:contentDescription="@string/app_name"
-                android:scaleType="centerCrop"
-                android:src="@drawable/ic_launcher_fg" />
-
+            <!-- Top Header -->
             <LinearLayout
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginStart="14dp"
-                android:orientation="vertical">
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:layout_width="50dp"
+                    android:layout_height="50dp"
+                    android:background="@drawable/bg_circle_btn"
+                    android:padding="5dp">
+
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@string/app_name"
+                        android:scaleType="centerInside"
+                        android:src="@drawable/ic_launcher_fg" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginEnd="10dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:letterSpacing="-0.01"
+                        android:text="eGUNS root"
+                        android:textColor="#FFFFFF"
+                        android:textSize="22sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/subtitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="Port basado en Pudding Root"
+                        android:textColor="#A7A3CC"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/author_credit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="1dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="Made with ❤️ in Venezuela by @apostolwario 🇻🇪"
+                        android:textColor="#8A85B5"
+                        android:textSize="10.5sp" />
+                </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/header_updates_btn"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="@drawable/bg_circle_btn"
+                    android:contentDescription="Check for updates"
+                    android:padding="11dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_update"
+                    android:tint="#EDE9FE"
+                    android:tooltipText="Check for updates" />
+            </LinearLayout>
+
+            <!-- Hero Device & Root Status Card -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/bg_hero_card"
+                android:elevation="6dp"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:letterSpacing="0.08"
+                        android:text="DEVICE STATUS"
+                        android:textColor="#DDD6FE"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/hero_badge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_pill"
+                        android:text="CHECKING"
+                        android:textColor="#FFFFFF"
+                        android:textSize="10.5sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:id="@+id/hero_root_state"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="eGUNS root"
-                    android:textColor="#FFF7E8"
-                    android:textSize="26sp"
+                    android:layout_marginTop="10dp"
+                    android:letterSpacing="-0.02"
+                    android:text="Checking…"
+                    android:textColor="#FFFFFF"
+                    android:textSize="28sp"
                     android:textStyle="bold" />
 
                 <TextView
-                    android:id="@+id/subtitle"
-                    android:layout_width="wrap_content"
+                    android:id="@+id/status"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Port basado en Pudding Root"
-                    android:textColor="#9BA5B4"
-                    android:textSize="13sp" />
+                    android:layout_marginTop="10dp"
+                    android:fontFamily="sans-serif"
+                    android:lineSpacingExtra="3dp"
+                    android:textColor="#EDE9FE"
+                    android:textSize="12.5sp" />
 
-                <TextView
-                    android:id="@+id/author_credit"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="Made with ❤️ in Venezuela by @apostolwario 🇻🇪"
-                    android:textColor="#9BA5B4"
-                    android:textSize="12sp" />
+                    android:layout_marginTop="14dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/pill_shizuku"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_pill_dark"
+                        android:ellipsize="end"
+                        android:gravity="center"
+                        android:maxLines="1"
+                        android:text="Shizuku: …"
+                        android:textColor="#E9D5FF"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/pill_kernel"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_pill_dark"
+                        android:ellipsize="end"
+                        android:gravity="center"
+                        android:maxLines="1"
+                        android:text="Kernel: …"
+                        android:textColor="#E9D5FF"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
             </LinearLayout>
-        </LinearLayout>
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="DEVICE CHECK"
-            android:textColor="#F3BE62"
-            android:textSize="11sp"
-            android:textStyle="bold" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_card"
-            android:orientation="vertical"
-            android:padding="16dp">
-
-            <TextView
-                android:id="@+id/status"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans"
-                android:lineSpacingExtra="3dp"
-                android:textColor="#E8EDF4"
-                android:textSize="13sp" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="12dp"
-                android:layout_marginBottom="10dp"
-                android:background="#2A313D" />
-
-            <TextView
-                android:id="@+id/compat_info"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:lineSpacingExtra="2dp"
-                android:text="Supported models (Global / CN):\n• POCO F8 Ultra (myron)\n• Redmi K90 Pro / K90 Pro Max (myron)\n• Xiaomi 17 / 17 Pro / 17 Pro Max (pudding, pandora, popsicle)\n• Xiaomi 17 Ultra (nezha)"
-                android:textColor="#9BA5B4"
-                android:textSize="11.5sp" />
-        </LinearLayout>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
-            android:text="ROOT MANAGER"
-            android:textColor="#F3BE62"
-            android:textSize="11sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Choose your installed manager. Custom lets you enter a spoofed package name."
-            android:textColor="#8994A4"
-            android:textSize="12sp" />
-
-        <Spinner
-            android:id="@+id/manager_spinner"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="9dp"
-            android:background="@drawable/bg_input" />
-
-        <EditText
-            android:id="@+id/pkg"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="9dp"
-            android:background="@drawable/bg_input"
-            android:fontFamily="monospace"
-            android:hint="me.weishu.kernelsu"
-            android:inputType="textNoSuggestions"
-            android:paddingStart="14dp"
-            android:paddingEnd="14dp"
-            android:textColor="#F2F5F8"
-            android:textColorHint="#657081"
-            android:textSize="13sp" />
-
-        <Button
-            android:id="@+id/shizuku"
-            android:layout_width="match_parent"
-            android:layout_height="44dp"
-            android:layout_marginTop="12dp"
-            android:backgroundTint="#07940E"
-            android:text="REQUEST SHIZUKU ACCESS"
-            android:textAllCaps="false"
-            android:textColor="#FFFFFF"
-            android:textSize="13sp" />
-
-        <Button
-            android:id="@+id/root"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="18dp"
-            android:background="@drawable/bg_button"
-            android:text="ROOT THIS BOOT"
-            android:textAllCaps="false"
-            android:textColor="#FFFFFF"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <Button
-            android:id="@+id/soft_boot"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/bg_button"
-            android:tooltipText="Opens the KernelSU manager, where you can soft-reboot and keep root."
-            android:text="SOFT REBOOT (via manager)"
-            android:textAllCaps="false"
-            android:textColor="#FFFFFF"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            android:visibility="gone" />
-
-        <LinearLayout
-            android:id="@+id/power_buttons_row"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:orientation="horizontal"
-            android:visibility="gone">
-
-            <Button
-                android:id="@+id/reboot"
-                android:layout_width="0dp"
-                android:layout_height="44dp"
-                android:layout_marginEnd="4dp"
-                android:layout_weight="1"
-                android:backgroundTint="#07940E"
-                android:tooltipText="Reboot the device."
-                android:text="REBOOT"
-                android:textAllCaps="false"
-                android:textColor="#FFFFFF"
-                android:textSize="11sp" />
-
-            <Button
-                android:id="@+id/shutdown"
-                android:layout_width="0dp"
-                android:layout_height="44dp"
-                android:layout_marginStart="4dp"
-                android:layout_weight="1"
-                android:backgroundTint="#07940E"
-                android:tooltipText="Power off, wait ~2 minutes, then turn on for the best success rate."
-                android:text="SHUTDOWN"
-                android:textAllCaps="false"
-                android:textColor="#FFFFFF"
-                android:textSize="11sp" />
-        </LinearLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:gravity="center"
-            android:text="Tip: a cold boot helps — power off ~2 min, then turn on, for the best success rate."
-            android:textColor="#8F9AA8"
-            android:textSize="11sp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:gravity="center"
-            android:text="Requires Shizuku • reboot and retry after a failed reclaim"
-            android:textColor="#6F7A89"
-            android:textSize="11sp" />
-
-        <Button
-            android:id="@+id/open_checker"
-            android:layout_width="match_parent"
-            android:layout_height="44dp"
-            android:layout_marginTop="14dp"
-            android:backgroundTint="#07940E"
-            android:text="OPEN BOOT IMAGE CHECKER"
-            android:textAllCaps="false"
-            android:textColor="#FFFFFF"
-            android:textSize="13sp" />
-
-        <Button
-            android:id="@+id/check_updates"
-            android:layout_width="match_parent"
-            android:layout_height="44dp"
-            android:layout_marginTop="8dp"
-            android:backgroundTint="#07940E"
-            android:text="CHECK FOR UPDATES"
-            android:textAllCaps="false"
-            android:textColor="#FFFFFF"
-            android:textSize="13sp" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
-
+            <!-- Quick Actions 2x2 Grid -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="RUN LOG"
-                android:textColor="#F3BE62"
+                android:layout_marginTop="22dp"
+                android:letterSpacing="0.08"
+                android:text="QUICK ACTIONS"
+                android:textColor="#A78BFA"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
-            <Button
-                android:id="@+id/copy_run_log"
-                android:layout_width="wrap_content"
-                android:layout_height="32dp"
-                android:layout_marginStart="8dp"
-                android:backgroundTint="#07940E"
-                android:text="COPY"
-                android:textAllCaps="false"
-                android:textColor="#FFFFFF"
-                android:textSize="11sp" />
-
-            <Button
-                android:id="@+id/clear_run_log"
-                android:layout_width="wrap_content"
-                android:layout_height="32dp"
-                android:layout_marginStart="4dp"
-                android:backgroundTint="#07940E"
-                android:text="CLEAR"
-                android:textAllCaps="false"
-                android:textColor="#FFFFFF"
-                android:textSize="11sp" />
-        </LinearLayout>
-
-        <ScrollView
-            android:id="@+id/log_scroll"
-            android:layout_width="match_parent"
-            android:layout_height="220dp"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_card"
-            android:fillViewport="true"
-            android:nestedScrollingEnabled="true"
-            android:scrollbars="vertical">
-
-            <TextView
-                android:id="@+id/log"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="monospace"
-                android:padding="14dp"
-                android:textColor="#B9F6CA"
-                android:textIsSelectable="false"
-                android:textSize="11sp" />
-        </ScrollView>
-    </LinearLayout>
-</ScrollView>
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <!-- Tile 1: Shizuku -->
+                <LinearLayout
+                    android:id="@+id/card_shizuku"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_card_clickable"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <FrameLayout
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:background="@drawable/bg_icon_badge"
+                        android:padding="10dp">
+
+                        <ImageView
+                            android:id="@+id/card_shizuku_icon"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="Shizuku"
+                            android:src="@drawable/ic_shizuku"
+                            android:tint="#C4B5FD" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="Shizuku"
+                        android:textColor="#FFFFFF"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/card_shizuku_sub"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="Request Access"
+                        android:textColor="#9F9AC7"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <!-- Tile 2: Boot Checker -->
+                <LinearLayout
+                    android:id="@+id/card_checker"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_card_clickable"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <FrameLayout
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:background="@drawable/bg_icon_badge"
+                        android:padding="10dp">
+
+                        <ImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="Boot Checker"
+                            android:src="@drawable/ic_checker"
+                            android:tint="#C4B5FD" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="Boot Checker"
+                        android:textColor="#FFFFFF"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="Verify boot.img"
+                        android:textColor="#9F9AC7"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
+
+                <!-- Tile 3: Updates -->
+                <LinearLayout
+                    android:id="@+id/card_updates"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_card_clickable"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <FrameLayout
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:background="@drawable/bg_icon_badge"
+                        android:padding="10dp">
+
+                        <ImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="Updates"
+                            android:src="@drawable/ic_update"
+                            android:tint="#C4B5FD" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="Updates"
+                        android:textColor="#FFFFFF"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/card_updates_sub"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="Check GitHub"
+                        android:textColor="#9F9AC7"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <!-- Tile 4: Compatible Devices -->
+                <LinearLayout
+                    android:id="@+id/card_compat"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_card_clickable"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <FrameLayout
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:background="@drawable/bg_icon_badge"
+                        android:padding="10dp">
+
+                        <ImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="Supported Devices"
+                            android:src="@drawable/ic_devices"
+                            android:tint="#C4B5FD" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="Devices"
+                        android:textColor="#FFFFFF"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="Global &amp; CN list"
+                        android:textColor="#9F9AC7"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Root Manager Glass Card -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:letterSpacing="0.08"
+                android:text="ROOT MANAGER"
+                android:textColor="#A78BFA"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Choose your installed manager. Custom lets you enter a spoofed package name."
+                    android:textColor="#9F9AC7"
+                    android:textSize="12sp" />
+
+                <Spinner
+                    android:id="@+id/manager_spinner"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_input" />
+
+                <EditText
+                    android:id="@+id/pkg"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_input"
+                    android:fontFamily="monospace"
+                    android:hint="me.weishu.kernelsu"
+                    android:inputType="textNoSuggestions"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:textColor="#F5F3FF"
+                    android:textColorHint="#6E6999"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/root"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/bg_button"
+                    android:elevation="4dp"
+                    android:text="ROOT THIS BOOT"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/soft_boot"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_pill_btn"
+                    android:text="SOFT REBOOT (via manager)"
+                    android:textAllCaps="false"
+                    android:textColor="#EDE9FE"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:tooltipText="Opens the KernelSU manager, where you can soft-reboot and keep root."
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:id="@+id/power_buttons_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+
+                    <Button
+                        android:id="@+id/reboot"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_pill_btn"
+                        android:text="REBOOT"
+                        android:textAllCaps="false"
+                        android:textColor="#EDE9FE"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:tooltipText="Reboot the device." />
+
+                    <Button
+                        android:id="@+id/shutdown"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_pill_btn"
+                        android:text="SHUTDOWN"
+                        android:textAllCaps="false"
+                        android:textColor="#EDE9FE"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:tooltipText="Power off, wait ~2 minutes, then turn on for the best success rate." />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center"
+                    android:text="Tip: a cold boot helps — power off ~2 min, then turn on, for the best success rate."
+                    android:textColor="#9F9AC7"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center"
+                    android:text="Requires Shizuku • reboot and retry after a failed reclaim"
+                    android:textColor="#7A75A8"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <!-- Run Log Section -->
+            <LinearLayout
+                android:id="@+id/run_log_header"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:letterSpacing="0.08"
+                    android:text="RUN LOG"
+                    android:textColor="#A78BFA"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/copy_run_log"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:minWidth="64dp"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:background="@drawable/bg_pill_btn"
+                    android:text="COPY"
+                    android:textAllCaps="false"
+                    android:textColor="#EDE9FE"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/clear_run_log"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:layout_marginStart="8dp"
+                    android:minWidth="64dp"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:background="@drawable/bg_pill_btn"
+                    android:text="CLEAR"
+                    android:textAllCaps="false"
+                    android:textColor="#EDE9FE"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <ScrollView
+                android:id="@+id/log_scroll"
+                android:layout_width="match_parent"
+                android:layout_height="220dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_card"
+                android:fillViewport="true"
+                android:nestedScrollingEnabled="true"
+                android:scrollbars="vertical">
+
+                <TextView
+                    android:id="@+id/log"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:padding="14dp"
+                    android:textColor="#B9F6CA"
+                    android:textIsSelectable="false"
+                    android:textSize="11sp" />
+            </ScrollView>
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Floating Bottom Dock -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="82dp"
+        android:layout_gravity="bottom"
+        android:layout_marginStart="18dp"
+        android:layout_marginEnd="18dp"
+        android:layout_marginBottom="12dp"
+        android:clipChildren="false"
+        android:clipToPadding="false">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="62dp"
+            android:layout_gravity="bottom"
+            android:background="@drawable/bg_dock"
+            android:elevation="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp">
+
+            <ImageButton
+                android:id="@+id/dock_home"
+                android:layout_width="0dp"
+                android:layout_height="46dp"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:contentDescription="Top"
+                android:padding="11dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_home"
+                android:tint="#C4B5FD"
+                android:tooltipText="Scroll to top" />
+
+            <ImageButton
+                android:id="@+id/dock_logs"
+                android:layout_width="0dp"
+                android:layout_height="46dp"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:contentDescription="Run Log"
+                android:padding="11dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_terminal"
+                android:tint="#9F9AC7"
+                android:tooltipText="Jump to Run Log" />
+
+            <View
+                android:layout_width="70dp"
+                android:layout_height="1dp" />
+
+            <ImageButton
+                android:id="@+id/dock_checker"
+                android:layout_width="0dp"
+                android:layout_height="46dp"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:contentDescription="Boot Image Checker"
+                android:padding="11dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_checker"
+                android:tint="#9F9AC7"
+                android:tooltipText="Open Boot Image Checker" />
+
+            <ImageButton
+                android:id="@+id/dock_updates"
+                android:layout_width="0dp"
+                android:layout_height="46dp"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:contentDescription="Updates"
+                android:padding="11dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_update"
+                android:tint="#9F9AC7"
+                android:tooltipText="Check for updates" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/dock_root"
+            android:layout_width="58dp"
+            android:layout_height="58dp"
+            android:layout_gravity="center_horizontal|top"
+            android:background="@drawable/bg_cta_circle"
+            android:contentDescription="Root this boot"
+            android:elevation="14dp"
+            android:padding="15dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_power"
+            android:tint="#FFFFFF"
+            android:tooltipText="Root this boot" />
+    </FrameLayout>
+</FrameLayout>

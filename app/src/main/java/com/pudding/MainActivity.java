@@ -9,6 +9,7 @@ import android.content.ContentResolver;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -18,6 +19,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.ArrayAdapter;
 import android.widget.ScrollView;
 import android.widget.Spinner;
@@ -61,18 +63,33 @@ public class MainActivity extends Activity {
             "myron",
     };
 
+    private ScrollView mainScroll;
+    private TextView heroBadge;
+    private TextView heroRootState;
     private TextView statusView;
+    private TextView pillShizuku;
+    private TextView pillKernel;
+    private View cardShizuku;
+    private TextView cardShizukuSub;
+    private View cardChecker;
+    private View cardUpdates;
+    private TextView cardUpdatesSub;
+    private View cardCompat;
+    private ImageButton headerUpdatesBtn;
+    private ImageButton dockHomeBtn;
+    private ImageButton dockLogsBtn;
+    private ImageButton dockRootBtn;
+    private ImageButton dockCheckerBtn;
+    private ImageButton dockUpdatesBtn;
+    private View runLogHeader;
     private TextView logView;
     private ScrollView logScroll;
     private View powerButtonsRow;
     private Button rootBtn;
-    private Button shizukuBtn;
     private Button copyRunLogBtn;
     private Button rebootBtn;
     private Button shutdownBtn;
     private Button softBootBtn;
-    private Button openCheckerBtn;
-    private Button checkUpdatesBtn;
     private Button clearRunLogBtn;
     private EditText pkgEdit;
     private Spinner managerSpinner;
@@ -99,17 +116,32 @@ public class MainActivity extends Activity {
         if (subtitleView != null) {
             subtitleView.setText("v" + BuildConfig.VERSION_NAME + " Port basado en Pudding Root");
         }
+        mainScroll = findViewById(R.id.main_scroll);
+        heroBadge = findViewById(R.id.hero_badge);
+        heroRootState = findViewById(R.id.hero_root_state);
         statusView = findViewById(R.id.status);
+        pillShizuku = findViewById(R.id.pill_shizuku);
+        pillKernel = findViewById(R.id.pill_kernel);
+        cardShizuku = findViewById(R.id.card_shizuku);
+        cardShizukuSub = findViewById(R.id.card_shizuku_sub);
+        cardChecker = findViewById(R.id.card_checker);
+        cardUpdates = findViewById(R.id.card_updates);
+        cardUpdatesSub = findViewById(R.id.card_updates_sub);
+        cardCompat = findViewById(R.id.card_compat);
+        headerUpdatesBtn = findViewById(R.id.header_updates_btn);
+        dockHomeBtn = findViewById(R.id.dock_home);
+        dockLogsBtn = findViewById(R.id.dock_logs);
+        dockRootBtn = findViewById(R.id.dock_root);
+        dockCheckerBtn = findViewById(R.id.dock_checker);
+        dockUpdatesBtn = findViewById(R.id.dock_updates);
+        runLogHeader = findViewById(R.id.run_log_header);
         logView = findViewById(R.id.log);
         logScroll = findViewById(R.id.log_scroll);
         powerButtonsRow = findViewById(R.id.power_buttons_row);
         rootBtn = findViewById(R.id.root);
-        shizukuBtn = findViewById(R.id.shizuku);
         rebootBtn = findViewById(R.id.reboot);
         shutdownBtn = findViewById(R.id.shutdown);
         softBootBtn = findViewById(R.id.soft_boot);
-        openCheckerBtn = findViewById(R.id.open_checker);
-        checkUpdatesBtn = findViewById(R.id.check_updates);
         copyRunLogBtn = findViewById(R.id.copy_run_log);
         clearRunLogBtn = findViewById(R.id.clear_run_log);
         pkgEdit = findViewById(R.id.pkg);
@@ -157,17 +189,33 @@ public class MainActivity extends Activity {
 
         Shizuku.addRequestPermissionResultListener(permListener);
         rootBtn.setOnClickListener(v -> startRoot());
-        shizukuBtn.setOnClickListener(v -> requestShizuku());
+        dockRootBtn.setOnClickListener(v -> startRoot());
+        cardShizuku.setOnClickListener(v -> requestShizuku());
+        cardChecker.setOnClickListener(v -> openBootimgChecker());
+        dockCheckerBtn.setOnClickListener(v -> openBootimgChecker());
+        cardUpdates.setOnClickListener(v -> checkForUpdates());
+        headerUpdatesBtn.setOnClickListener(v -> checkForUpdates());
+        dockUpdatesBtn.setOnClickListener(v -> checkForUpdates());
+        cardCompat.setOnClickListener(v -> showCompatibleDevicesDialog());
+        dockHomeBtn.setOnClickListener(v -> {
+            if (mainScroll != null) {
+                mainScroll.smoothScrollTo(0, 0);
+            }
+        });
+        dockLogsBtn.setOnClickListener(v -> {
+            if (mainScroll != null) {
+                if (runLogHeader != null) {
+                    mainScroll.smoothScrollTo(0, runLogHeader.getTop());
+                } else {
+                    mainScroll.fullScroll(View.FOCUS_DOWN);
+                }
+            }
+        });
         copyRunLogBtn.setOnClickListener(v -> copyLog());
         clearRunLogBtn.setOnClickListener(v -> clearLog());
         rebootBtn.setOnClickListener(v -> rebootDevice());
         shutdownBtn.setOnClickListener(v -> shutdownDevice());
         softBootBtn.setOnClickListener(v -> softRebootDevice());
-        openCheckerBtn.setOnClickListener(v -> {
-            Intent intent = new Intent(this, BootimgCheckerActivity.class);
-            startActivity(intent);
-        });
-        checkUpdatesBtn.setOnClickListener(v -> checkForUpdates());
 
         refreshStatus();
         if (deviceStatus() != 0) {
@@ -486,64 +534,111 @@ public class MainActivity extends Activity {
         String kernel = kernelVersion();
         int st = deviceStatus();
 
-        String shizuku;
+        String shizukuPillText;
+        int shizukuColor;
+        String shizukuCardSub;
         boolean shizukuReady = false;
         try {
             if (!Shizuku.pingBinder()) {
-                shizuku = "Shizuku: not running (open Shizuku, then return here)";
+                shizukuPillText = "● Shizuku Off";
+                shizukuCardSub = "Not running";
+                shizukuColor = Color.parseColor("#FCA5A5");
             } else if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) {
-                shizuku = "Shizuku: ready";
+                shizukuPillText = "● Shizuku Ready";
+                shizukuCardSub = "Access granted";
+                shizukuColor = Color.parseColor("#4ADE80");
                 shizukuReady = true;
             } else {
-                shizuku = "Shizuku: permission not granted (tap Request Access)";
+                shizukuPillText = "● Grant Shizuku";
+                shizukuCardSub = "Tap to grant";
+                shizukuColor = Color.parseColor("#FCD34D");
             }
         } catch (Throwable t) {
-            shizuku = "Shizuku: unavailable (" + t.getClass().getSimpleName() + ")";
+            shizukuPillText = "● Shizuku N/A";
+            shizukuCardSub = "Unavailable";
+            shizukuColor = Color.parseColor("#FCA5A5");
         }
 
-        String target = st == 0
-                ? (isCnBuild() ? "VERIFIED BUILD (CN)" : "VERIFIED BUILD (Global)")
-                : st == 1 ? "EXPERIMENTAL (unverified build)"
-                : "UNSUPPORTED (unsupported device or build)";
+        String badgeText = st == 0
+                ? (isCnBuild() ? "VERIFIED CN" : "VERIFIED GLOBAL")
+                : st == 1 ? "EXPERIMENTAL"
+                : "UNSUPPORTED";
+        int badgeColor = st == 0
+                ? Color.parseColor("#4ADE80")
+                : st == 1 ? Color.parseColor("#FCD34D")
+                : Color.parseColor("#FCA5A5");
+
         boolean ksuLoaded = isKsuLoaded();
         if (ksuLoaded) {
             rooted = true;
             rootChecked = true;
         }
-        String rootState;
+        String heroStateText;
+        int heroStateColor;
         if (!rootChecked) {
-            rootState = "root: checking…";
+            heroStateText = "Checking…";
+            heroStateColor = Color.WHITE;
+        } else if (rooted) {
+            heroStateText = "ROOTED · KernelSU";
+            heroStateColor = Color.parseColor("#4ADE80");
         } else {
-            rootState = rooted ? "ROOTED (KernelSU loaded)" : "not rooted";
+            heroStateText = "NOT ROOTED";
+            heroStateColor = Color.WHITE;
         }
-        String payloadLine;
+
         int km = kernelMatch();
+        String kernelPillText;
+        int kernelColor;
+        String kernelDetail;
         if (km == 0) {
-            payloadLine = "Payload   " + expectedKernel() + "\n"
-                    + "          ✓ kernel matches payload offsets";
+            kernelPillText = "✓ Kernel Match";
+            kernelColor = Color.parseColor("#4ADE80");
+            kernelDetail = "Payload  " + expectedKernel();
         } else if (km == 1) {
-            payloadLine = "Payload   " + expectedKernel() + "\n"
-                    + "          ⚠ KERNEL MISMATCH — payload offsets are for a "
-                    + "different kernel\n"
-                    + "          Device   " + kernel + " (do not run)";
+            kernelPillText = "⚠ Kernel Mismatch";
+            kernelColor = Color.parseColor("#FCA5A5");
+            kernelDetail = "Payload  " + expectedKernel()
+                    + "\nDevice   " + kernel + " (mismatch)";
         } else {
-            payloadLine = "Payload   " + expectedKernel() + "\n"
-                    + "          ? could not read device kernel";
+            kernelPillText = "? Kernel Unknown";
+            kernelColor = Color.parseColor("#FCD34D");
+            kernelDetail = "Payload  " + expectedKernel();
+        }
+
+        if (heroBadge != null) {
+            heroBadge.setText(badgeText);
+            heroBadge.setTextColor(badgeColor);
+        }
+        if (heroRootState != null) {
+            heroRootState.setText(heroStateText);
+            heroRootState.setTextColor(heroStateColor);
+        }
+        if (pillShizuku != null) {
+            pillShizuku.setText(shizukuPillText);
+            pillShizuku.setTextColor(shizukuColor);
+        }
+        if (pillKernel != null) {
+            pillKernel.setText(kernelPillText);
+            pillKernel.setTextColor(kernelColor);
+        }
+        if (cardShizukuSub != null) {
+            cardShizukuSub.setText(shizukuCardSub);
+            cardShizukuSub.setTextColor(shizukuColor);
         }
 
         statusView.setHorizontallyScrolling(false);
         statusView.setSingleLine(false);
         statusView.setText(
-                target + "\n"
-                        + "Device   " + dev + "\n"
-                        + "Target   " + targetDeviceLabel() + "\n"
+                "Target   " + targetDeviceLabel() + " (" + dev + ")\n"
                         + "Build    " + build + "\n"
-                        + payloadLine + "\n"
-                        + rootState + "\n"
-                        + shizuku);
-        shizukuBtn.setText(shizukuReady ? "SHIZUKU ACCESS GRANTED" : "REQUEST SHIZUKU ACCESS");
+                        + kernelDetail);
+        boolean canRoot = shizukuReady && !running;
         rootBtn.setText(running ? "RUNNING… (reboot if stuck)" : "ROOT THIS BOOT");
-        rootBtn.setEnabled(shizukuReady && !running);
+        rootBtn.setEnabled(canRoot);
+        if (dockRootBtn != null) {
+            dockRootBtn.setEnabled(canRoot);
+            dockRootBtn.setAlpha(canRoot ? 1.0f : 0.45f);
+        }
         int rootOnlyVis = rooted ? View.VISIBLE : View.GONE;
         if (powerButtonsRow != null) {
             powerButtonsRow.setVisibility(rootOnlyVis);
@@ -717,6 +812,10 @@ public class MainActivity extends Activity {
         running = true;
         rootBtn.setEnabled(false);
         rootBtn.setText("RUNNING… (reboot if stuck)");
+        if (dockRootBtn != null) {
+            dockRootBtn.setEnabled(false);
+            dockRootBtn.setAlpha(0.45f);
+        }
         appendLog("=== starting · KSU package: " + pkg + " ===");
 
         final String finalPkg = pkg;
@@ -836,13 +935,54 @@ public class MainActivity extends Activity {
         }).start();
     }
 
+    private void openBootimgChecker() {
+        Intent intent = new Intent(this, BootimgCheckerActivity.class);
+        startActivity(intent);
+    }
+
+    private void showCompatibleDevicesDialog() {
+        String msg = "Supported models (Global / CN):\n"
+                + "• POCO F8 Ultra (myron)\n"
+                + "• Redmi K90 Pro / K90 Pro Max (myron)\n"
+                + "• Xiaomi 17 (pudding)\n"
+                + "• Xiaomi 17 Pro (pandora)\n"
+                + "• Xiaomi 17 Pro Max (popsicle)\n"
+                + "• Xiaomi 17 Ultra (nezha)\n\n"
+                + "Expected Global kernel:\n"
+                + EXPECT_KERNEL_GLOBAL + "\n\n"
+                + "Expected CN kernel:\n"
+                + EXPECT_KERNEL_CN;
+        new AlertDialog.Builder(this)
+                .setTitle("Supported Devices (Global / CN)")
+                .setMessage(msg)
+                .setPositiveButton("OK", null)
+                .show();
+    }
+
+    private void setUpdatesUiBusy(boolean busy) {
+        if (cardUpdates != null) {
+            cardUpdates.setEnabled(!busy);
+            cardUpdates.setAlpha(busy ? 0.6f : 1.0f);
+        }
+        if (cardUpdatesSub != null) {
+            cardUpdatesSub.setText(busy ? "Checking…" : "Check GitHub");
+        }
+        if (headerUpdatesBtn != null) {
+            headerUpdatesBtn.setEnabled(!busy);
+            headerUpdatesBtn.setAlpha(busy ? 0.5f : 1.0f);
+        }
+        if (dockUpdatesBtn != null) {
+            dockUpdatesBtn.setEnabled(!busy);
+            dockUpdatesBtn.setAlpha(busy ? 0.5f : 1.0f);
+        }
+    }
+
     private void checkForUpdates() {
         if (checkingUpdates) {
             return;
         }
         checkingUpdates = true;
-        checkUpdatesBtn.setEnabled(false);
-        checkUpdatesBtn.setText("CHECKING FOR UPDATES…");
+        setUpdatesUiBusy(true);
         appendLog("checking GitHub for new eGUNS root releases…");
 
         new Thread(() -> {
@@ -851,8 +991,7 @@ public class MainActivity extends Activity {
                         UpdateChecker.checkLatest(BuildConfig.VERSION_NAME);
                 ui.post(() -> {
                     checkingUpdates = false;
-                    checkUpdatesBtn.setEnabled(true);
-                    checkUpdatesBtn.setText("CHECK FOR UPDATES");
+                    setUpdatesUiBusy(false);
                     if (info.isNewer) {
                         appendLog("update available: " + info.tagName
                                 + " (current: v" + BuildConfig.VERSION_NAME + ")");
@@ -895,8 +1034,7 @@ public class MainActivity extends Activity {
             } catch (Throwable t) {
                 ui.post(() -> {
                     checkingUpdates = false;
-                    checkUpdatesBtn.setEnabled(true);
-                    checkUpdatesBtn.setText("CHECK FOR UPDATES");
+                    setUpdatesUiBusy(false);
                     String err = t.getMessage() != null
                             ? t.getMessage()
                             : t.getClass().getSimpleName();
