@@ -9,7 +9,7 @@ Basado en el proyecto PuddingRoot con soporte para POCO F8 Ultra, Redmi K90 Pro 
 </p>
 
 <p align="center">
-  <img src="[https://raw.githubusercontent.com/ApostolWario/eguns-root/refs/heads/main/Screenshot_2026-11-29-18-32-26-131_com.eguns.root.pocof8ultra.jpg](https://raw.githubusercontent.com/ApostolWario/eguns-root/refs/heads/main/Screenshot_2026-12-04-22-42-54-811_com.eguns.root.pocof8ultra.jpg)" width="240" alt="Interfaz eGUNS root">
+  <img src="https://raw.githubusercontent.com/ApostolWario/eguns-root/refs/heads/main/Screenshot_2026-12-04-22-42-54-811_com.eguns.root.pocof8ultra.jpg" width="240" alt="Interfaz eGUNS root">
   <img src="https://raw.githubusercontent.com/ApostolWario/eguns-root/refs/heads/main/Screenshot_2026-11-29-06-19-04-205_com.rifsxd.ksunext.jpg" width="240" alt="KernelSU Next activo">
   <img src="https://raw.githubusercontent.com/ApostolWario/eguns-root/refs/heads/main/Screenshot_2026-11-29-06-18-48-506_com.iboalali.basicrootchecker.jpg" width="240" alt="Verificación de root">
 </p>
