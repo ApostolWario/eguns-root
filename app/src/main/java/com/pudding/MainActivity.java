@@ -19,7 +19,6 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.ImageButton;
 import android.widget.ArrayAdapter;
 import android.widget.ScrollView;
 import android.widget.Spinner;
@@ -63,7 +62,6 @@ public class MainActivity extends Activity {
             "myron",
     };
 
-    private ScrollView mainScroll;
     private TextView heroBadge;
     private TextView heroRootState;
     private TextView statusView;
@@ -75,13 +73,6 @@ public class MainActivity extends Activity {
     private View cardUpdates;
     private TextView cardUpdatesSub;
     private View cardCompat;
-    private ImageButton headerUpdatesBtn;
-    private ImageButton dockHomeBtn;
-    private ImageButton dockLogsBtn;
-    private ImageButton dockRootBtn;
-    private ImageButton dockCheckerBtn;
-    private ImageButton dockUpdatesBtn;
-    private View runLogHeader;
     private TextView logView;
     private ScrollView logScroll;
     private View powerButtonsRow;
@@ -116,7 +107,6 @@ public class MainActivity extends Activity {
         if (subtitleView != null) {
             subtitleView.setText("v" + BuildConfig.VERSION_NAME + " Port basado en Pudding Root");
         }
-        mainScroll = findViewById(R.id.main_scroll);
         heroBadge = findViewById(R.id.hero_badge);
         heroRootState = findViewById(R.id.hero_root_state);
         statusView = findViewById(R.id.status);
@@ -128,13 +118,6 @@ public class MainActivity extends Activity {
         cardUpdates = findViewById(R.id.card_updates);
         cardUpdatesSub = findViewById(R.id.card_updates_sub);
         cardCompat = findViewById(R.id.card_compat);
-        headerUpdatesBtn = findViewById(R.id.header_updates_btn);
-        dockHomeBtn = findViewById(R.id.dock_home);
-        dockLogsBtn = findViewById(R.id.dock_logs);
-        dockRootBtn = findViewById(R.id.dock_root);
-        dockCheckerBtn = findViewById(R.id.dock_checker);
-        dockUpdatesBtn = findViewById(R.id.dock_updates);
-        runLogHeader = findViewById(R.id.run_log_header);
         logView = findViewById(R.id.log);
         logScroll = findViewById(R.id.log_scroll);
         powerButtonsRow = findViewById(R.id.power_buttons_row);
@@ -189,28 +172,10 @@ public class MainActivity extends Activity {
 
         Shizuku.addRequestPermissionResultListener(permListener);
         rootBtn.setOnClickListener(v -> startRoot());
-        dockRootBtn.setOnClickListener(v -> startRoot());
         cardShizuku.setOnClickListener(v -> requestShizuku());
         cardChecker.setOnClickListener(v -> openBootimgChecker());
-        dockCheckerBtn.setOnClickListener(v -> openBootimgChecker());
         cardUpdates.setOnClickListener(v -> checkForUpdates());
-        headerUpdatesBtn.setOnClickListener(v -> checkForUpdates());
-        dockUpdatesBtn.setOnClickListener(v -> checkForUpdates());
         cardCompat.setOnClickListener(v -> showCompatibleDevicesDialog());
-        dockHomeBtn.setOnClickListener(v -> {
-            if (mainScroll != null) {
-                mainScroll.smoothScrollTo(0, 0);
-            }
-        });
-        dockLogsBtn.setOnClickListener(v -> {
-            if (mainScroll != null) {
-                if (runLogHeader != null) {
-                    mainScroll.smoothScrollTo(0, runLogHeader.getTop());
-                } else {
-                    mainScroll.fullScroll(View.FOCUS_DOWN);
-                }
-            }
-        });
         copyRunLogBtn.setOnClickListener(v -> copyLog());
         clearRunLogBtn.setOnClickListener(v -> clearLog());
         rebootBtn.setOnClickListener(v -> rebootDevice());
@@ -635,10 +600,6 @@ public class MainActivity extends Activity {
         boolean canRoot = shizukuReady && !running;
         rootBtn.setText(running ? "RUNNING… (reboot if stuck)" : "ROOT THIS BOOT");
         rootBtn.setEnabled(canRoot);
-        if (dockRootBtn != null) {
-            dockRootBtn.setEnabled(canRoot);
-            dockRootBtn.setAlpha(canRoot ? 1.0f : 0.45f);
-        }
         int rootOnlyVis = rooted ? View.VISIBLE : View.GONE;
         if (powerButtonsRow != null) {
             powerButtonsRow.setVisibility(rootOnlyVis);
@@ -812,10 +773,6 @@ public class MainActivity extends Activity {
         running = true;
         rootBtn.setEnabled(false);
         rootBtn.setText("RUNNING… (reboot if stuck)");
-        if (dockRootBtn != null) {
-            dockRootBtn.setEnabled(false);
-            dockRootBtn.setAlpha(0.45f);
-        }
         appendLog("=== starting · KSU package: " + pkg + " ===");
 
         final String finalPkg = pkg;
@@ -966,14 +923,6 @@ public class MainActivity extends Activity {
         }
         if (cardUpdatesSub != null) {
             cardUpdatesSub.setText(busy ? "Checking…" : "Check GitHub");
-        }
-        if (headerUpdatesBtn != null) {
-            headerUpdatesBtn.setEnabled(!busy);
-            headerUpdatesBtn.setAlpha(busy ? 0.5f : 1.0f);
-        }
-        if (dockUpdatesBtn != null) {
-            dockUpdatesBtn.setEnabled(!busy);
-            dockUpdatesBtn.setAlpha(busy ? 0.5f : 1.0f);
         }
     }
 

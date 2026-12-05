@@ -26,7 +26,6 @@ public class BootimgCheckerActivity extends Activity {
     private static final int PICK_BOOTIMG_REQUEST = 4201;
 
     private Button pickBtn;
-    private Button closeBtn;
     private Button copyLogBtn;
     private Button clearLogBtn;
     private ProgressBar progress;
@@ -42,7 +41,6 @@ public class BootimgCheckerActivity extends Activity {
 
         ImageButton backBtn = findViewById(R.id.back_btn);
         pickBtn = findViewById(R.id.pick_bootimg);
-        closeBtn = findViewById(R.id.close_btn);
         copyLogBtn = findViewById(R.id.copy_check_log);
         clearLogBtn = findViewById(R.id.clear_check_log);
         progress = findViewById(R.id.check_progress);
@@ -53,7 +51,6 @@ public class BootimgCheckerActivity extends Activity {
             backBtn.setOnClickListener(v -> finish());
         }
         pickBtn.setOnClickListener(v -> pickBootimg());
-        closeBtn.setOnClickListener(v -> finish());
         copyLogBtn.setOnClickListener(v -> copyLog());
         clearLogBtn.setOnClickListener(v -> clearLog());
     }
