@@ -6,3 +6,15 @@ keystore.jks
 *.iml
 .idea/
 .DS_Store
+
+# Hefesto: lo que no debe subir a GitHub
+Thumbs.db
+*.log
+*.tmp
+.agent/
+.papelera/
+*.apk
+*.aab
+*.keystore
+*.jks
+captures/
